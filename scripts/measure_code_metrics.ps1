@@ -44,6 +44,17 @@ try {
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $report)) {
             throw "Metrics failed for $($project.Name): $LASTEXITCODE"
         }
+        [xml]$document = Get-Content -LiteralPath $report -Raw
+        $sourceMetric = $document.SelectSingleNode('//Assembly/Metrics/Metric[@Name="SourceLines"]')
+        $typeCount = $document.SelectNodes('//NamedType').Count
+        $methodCount = $document.SelectNodes('//Method').Count
+        $sourceLines = if ($sourceMetric) { $sourceMetric.GetAttribute('Value') } else { 'missing' }
+        Write-Host "Metrics $($project.Name): source=$sourceLines types=$typeCount methods=$methodCount"
+        if ($sourceLines -eq 'missing' -or $sourceLines -eq '0' -or $typeCount -eq 0 -or $methodCount -eq 0) {
+            $raw = Get-Content -LiteralPath $report -Raw
+            Write-Host $raw.Substring(0, [Math]::Min(3000, $raw.Length))
+            throw "Metrics contained no usable source for $($project.Name)."
+        }
         $manifest += @{
             project = [IO.Path]::GetRelativePath($root, $project.FullName).Replace('\', '/')
             report = [IO.Path]::GetFileName($report)
