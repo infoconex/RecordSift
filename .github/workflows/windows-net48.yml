@@ -451,6 +451,8 @@ jobs:
           python --version
           python -m unittest discover -s scripts -p 'test_render_coverage.py' -v
           if ($LASTEXITCODE -ne 0) { throw "Coverage reporter tests failed: $LASTEXITCODE" }
+          python -m unittest discover -s scripts -p 'test_compare_coverage.py' -v
+          if ($LASTEXITCODE -ne 0) { throw "Coverage comparison tests failed: $LASTEXITCODE" }
       - name: Collect and validate coverage for all five production assemblies
         env:
           COVERAGE_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

@@ -92,6 +92,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Coverage reporting failed: $LASTEXITCODE" }
     if (-not (Test-Path (Join-Path $reportDirectory 'index.html'))) { throw 'HTML coverage report is missing.' }
     if (-not (Test-Path (Join-Path $reportDirectory 'SummaryGithub.md'))) { throw 'GitHub coverage summary is missing.' }
+    & python (Join-Path $root 'scripts/compare_coverage.py') `
+        --coverage $coverageFile --baseline (Join-Path $root 'config/coverage-baseline.json') `
+        --output (Join-Path $reportDirectory 'CoverageComparison.md')
+    if ($LASTEXITCODE -ne 0) { throw "Coverage comparison failed: $LASTEXITCODE" }
+    Get-Content (Join-Path $reportDirectory 'CoverageComparison.md') -Encoding utf8 |
+        Add-Content (Join-Path $reportDirectory 'SummaryGithub.md') -Encoding utf8
     Write-Host "Overall: line=$($coverage.coverage.'line-rate'), branch=$($coverage.coverage.'branch-rate'); report: $reportDirectory"
 } finally {
     Pop-Location

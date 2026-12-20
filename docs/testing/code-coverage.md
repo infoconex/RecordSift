@@ -100,3 +100,11 @@ The original ReportGenerator artifact was retained as evidence in [Windows run #
 - [Microsoft: dotnet-coverage](https://learn.microsoft.com/en-us/dotnet/core/additional-tools/dotnet-coverage)
 - [Microsoft: coverage settings](https://github.com/microsoft/codecoverage/blob/main/docs/configuration.md)
 - [Python standard library: ElementTree](https://docs.python.org/3/library/xml.etree.elementtree.html)
+
+## Historical comparison
+
+The GitHub summary and `CoverageComparison.md` compare the current direct-Cobertura line and branch counts with the reviewed snapshot in `config/coverage-baseline.json`. The snapshot records the collector version, source commit and [CI run](https://github.com/infoconex/RecordSift/actions/runs/43280585378). It is deliberately versioned in Git so it survives artifact expiration.
+
+The comparison shows both denominators and percentage-point changes. Source additions, deletions and instrumentation changes can change denominators, so review the affected paths before interpreting a change. This is a comparison against the recorded snapshot, not an automatic rolling trend or a pass/fail threshold.
+
+To refresh the snapshot, obtain a successful full-suite coverage run, verify its source commit and raw Cobertura counts, update the JSON and provenance in a reviewed PR, and retain prior snapshots in Git history. Do not refresh it solely to hide a decline. The script is also available locally through `scripts/run_coverage.ps1`.

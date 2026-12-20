@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "source_commit": "fa57243209c5cd7c97f0655ad9c4be6a26ba85c3",
+  "workflow_run": "https://github.com/infoconex/RecordSift/actions/runs/43280585378",
+  "collector": "dotnet-coverage 18.12.0",
+  "lines": {
+    "covered": 1540,
+    "valid": 1665
+  },
+  "branches": {
+    "covered": 975,
+    "valid": 1146
+  }
+}
