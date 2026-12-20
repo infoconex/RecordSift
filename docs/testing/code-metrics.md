@@ -11,7 +11,7 @@ python -m unittest discover -s scripts -p 'test_render_code_metrics.py' -v
 .\scripts\measure_code_metrics.ps1
 ```
 
-The script restores and rebuilds the solution, installs Microsoft.CodeAnalysis.Metrics 4.14.0 into a unique temporary directory, then runs Metrics.exe against the solution and validates each production and test target. It removes the temporary tool directory when finished. The [Microsoft tool package](https://www.nuget.org/packages/Microsoft.CodeAnalysis.Metrics/4.14.0) is MIT licensed and has no package dependencies. Tool installation is separate from the shipped packages. The script requires network access to NuGet.
+The script restores and rebuilds the solution, installs Microsoft.CodeAnalysis.Metrics 4.14.0 into a unique temporary directory, then runs Metrics.exe against the solution and validates each production and test target. If the solution loader returns an empty project, the script retries it with explicit Release and AnyCPU settings. Empty fallback data fails the run. It removes the temporary tool directory when finished. The [Microsoft tool package](https://www.nuget.org/packages/Microsoft.CodeAnalysis.Metrics/4.14.0) is MIT licensed and has no package dependencies. Tool installation is separate from the shipped packages. The script requires network access to NuGet.
 
 Outputs under `TestResults/code-metrics/` include solution XML, a project manifest, build warning log, JSON summary and Markdown summary. The [metrics workflow](../../.github/workflows/code-metrics.yml) runs when measurement tooling changes or on a manually authorized dispatch. It retains artifacts for 14 days. The normal Windows workflow remains the source of required build, test, compatibility and analyzer checks.
 

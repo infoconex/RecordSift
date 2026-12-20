@@ -37,21 +37,46 @@ try {
 
     $projects = @(Get-ChildItem -Path src, tests -Recurse -Filter '*.csproj' -File | Sort-Object FullName)
     if ($projects.Count -eq 0) { throw "No projects found." }
-    $report = Join-Path $output 'solution.metrics.xml'
-    & $metrics "/solution:$(Join-Path $root 'RecordSift.sln')" "/out:$report"
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $report)) {
+    $solutionReport = Join-Path $output 'solution.metrics.xml'
+    & $metrics "/solution:$(Join-Path $root 'RecordSift.sln')" "/out:$solutionReport"
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $solutionReport)) {
         throw "Solution metrics failed: $LASTEXITCODE"
     }
-    [xml]$document = Get-Content -LiteralPath $report -Raw
+    [xml]$document = Get-Content -LiteralPath $solutionReport -Raw
     $targets = @($document.SelectNodes('/CodeMetricsReport/Targets/Target'))
     $manifest = @()
     foreach ($project in $projects) {
+        $report = $solutionReport
         $target = @($targets | Where-Object { [IO.Path]::GetFileName($_.GetAttribute('Name')) -eq $project.Name })
         if ($target.Count -ne 1) { throw "Expected one metrics target for $($project.Name), found $($target.Count)." }
         $sourceMetric = $target[0].SelectSingleNode('./Assembly/Metrics/Metric[@Name="SourceLines"]')
+        $sourceLines = if ($sourceMetric) { $sourceMetric.GetAttribute('Value') } else { 'missing' }
+
+        if ($sourceLines -eq 'missing' -or $sourceLines -eq '0') {
+            Write-Host "Solution metrics were empty for $($project.Name); retrying with explicit project configuration."
+            $report = Join-Path $output ($project.BaseName + '.metrics.xml')
+            $previousPlatform = $env:Platform
+            $previousConfiguration = $env:Configuration
+            try {
+                $env:Platform = 'AnyCPU'
+                $env:Configuration = 'Release'
+                & $metrics "/project:$($project.FullName)" "/out:$report"
+                if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $report)) {
+                    throw "Project metrics failed for $($project.Name): $LASTEXITCODE"
+                }
+            } finally {
+                $env:Platform = $previousPlatform
+                $env:Configuration = $previousConfiguration
+            }
+            [xml]$fallback = Get-Content -LiteralPath $report -Raw
+            $target = @($fallback.SelectNodes('/CodeMetricsReport/Targets/Target'))
+            if ($target.Count -ne 1) { throw "Expected one fallback target for $($project.Name)." }
+            $sourceMetric = $target[0].SelectSingleNode('./Assembly/Metrics/Metric[@Name="SourceLines"]')
+            $sourceLines = if ($sourceMetric) { $sourceMetric.GetAttribute('Value') } else { 'missing' }
+        }
+
         $typeCount = $target[0].SelectNodes('.//NamedType').Count
         $methodCount = $target[0].SelectNodes('.//Method').Count
-        $sourceLines = if ($sourceMetric) { $sourceMetric.GetAttribute('Value') } else { 'missing' }
         Write-Host "Metrics $($project.Name): source=$sourceLines types=$typeCount methods=$methodCount"
         if ($sourceLines -eq 'missing' -or $sourceLines -eq '0' -or $typeCount -eq 0 -or $methodCount -eq 0) {
             $raw = $target[0].OuterXml
