@@ -240,6 +240,14 @@ internal static class SourceMetrics
             p.Callables.Single(c => c.Name == "Example.Nested").Complexity != 1 ||
             p.Callables.Single(c => c.Name == "Example.Local").Complexity != 2)
             throw new InvalidOperationException("Source metrics self-test failed.");
+        var duplicateTree = CSharpSyntaxTree.ParseText(
+            "class C { int A(int x) { int y = x + 1; if (y > 2) return y; return 0; } " +
+            "int B(int x) { int y = x + 1; if (y > 2) return y; return 0; } " +
+            "int D(int x) { int y = x + 1; if (y > 3) return y; return 0; } }", ParseOptions);
+        var fingerprints = duplicateTree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+            .Select(m => Fingerprint(m.Body)).ToArray();
+        if (fingerprints[0] == null || fingerprints[0] != fingerprints[1] || fingerprints[0] == fingerprints[2])
+            throw new InvalidOperationException("Source metrics duplicate self-test failed.");
         Console.WriteLine("Source metrics self-test passed.");
     }
 
