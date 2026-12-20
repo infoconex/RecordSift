@@ -37,27 +37,31 @@ try {
 
     $projects = @(Get-ChildItem -Path src, tests -Recurse -Filter '*.csproj' -File | Sort-Object FullName)
     if ($projects.Count -eq 0) { throw "No projects found." }
+    $report = Join-Path $output 'solution.metrics.xml'
+    & $metrics "/solution:$(Join-Path $root 'RecordSift.sln')" "/out:$report"
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $report)) {
+        throw "Solution metrics failed: $LASTEXITCODE"
+    }
+    [xml]$document = Get-Content -LiteralPath $report -Raw
+    $targets = @($document.SelectNodes('/CodeMetricsReport/Targets/Target'))
     $manifest = @()
     foreach ($project in $projects) {
-        $report = Join-Path $output ($project.BaseName + '.metrics.xml')
-        & $metrics "/project:$($project.FullName)" "/out:$report"
-        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $report)) {
-            throw "Metrics failed for $($project.Name): $LASTEXITCODE"
-        }
-        [xml]$document = Get-Content -LiteralPath $report -Raw
-        $sourceMetric = $document.SelectSingleNode('//Assembly/Metrics/Metric[@Name="SourceLines"]')
-        $typeCount = $document.SelectNodes('//NamedType').Count
-        $methodCount = $document.SelectNodes('//Method').Count
+        $target = @($targets | Where-Object { [IO.Path]::GetFileName($_.GetAttribute('Name')) -eq $project.Name })
+        if ($target.Count -ne 1) { throw "Expected one metrics target for $($project.Name), found $($target.Count)." }
+        $sourceMetric = $target[0].SelectSingleNode('./Assembly/Metrics/Metric[@Name="SourceLines"]')
+        $typeCount = $target[0].SelectNodes('.//NamedType').Count
+        $methodCount = $target[0].SelectNodes('.//Method').Count
         $sourceLines = if ($sourceMetric) { $sourceMetric.GetAttribute('Value') } else { 'missing' }
         Write-Host "Metrics $($project.Name): source=$sourceLines types=$typeCount methods=$methodCount"
         if ($sourceLines -eq 'missing' -or $sourceLines -eq '0' -or $typeCount -eq 0 -or $methodCount -eq 0) {
-            $raw = Get-Content -LiteralPath $report -Raw
+            $raw = $target[0].OuterXml
             Write-Host $raw.Substring(0, [Math]::Min(3000, $raw.Length))
             throw "Metrics contained no usable source for $($project.Name)."
         }
         $manifest += @{
             project = [IO.Path]::GetRelativePath($root, $project.FullName).Replace('\', '/')
             report = [IO.Path]::GetFileName($report)
+            target = $project.Name
         }
     }
     $manifest | ConvertTo-Json -Depth 4 | Set-Content -Path (Join-Path $output 'projects.json') -Encoding utf8

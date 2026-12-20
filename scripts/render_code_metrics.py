@@ -79,9 +79,11 @@ def summarize(root, directory):
         if group is None:
             raise ValueError(f"Unknown project group: {project}")
         report = ET.parse(directory / entry["report"]).getroot()
-        assembly = report.find("./Targets/Target/Assembly")
+        targets = [target for target in report.findall("./Targets/Target")
+                   if target.get("Name", "").replace(chr(92), "/").rsplit("/", 1)[-1] == entry["target"]]
+        assembly = targets[0].find("./Assembly") if len(targets) == 1 else None
         if report.tag != "CodeMetricsReport" or assembly is None:
-            raise ValueError(f"Invalid metrics report for {project}.")
+            raise ValueError(f"Invalid or missing metrics target for {project}.")
         total = metrics(assembly)
         types = assembly.findall(".//NamedType")
         methods = assembly.findall(".//Method")

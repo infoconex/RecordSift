@@ -34,14 +34,14 @@ class CodeMetricsTests(unittest.TestCase):
                 )
                 report = name + ".metrics.xml"
                 (output / report).write_text(
-                    "<CodeMetricsReport><Targets><Target><Assembly>" + metric_xml() +
+                    f'<CodeMetricsReport><Targets><Target Name="{name}.csproj"><Assembly>' + metric_xml() +
                     "<Namespaces><Namespace><Types><NamedType><Members><Method "
                     'Name="Example.Run" File="' + str(folder / "Example.cs") + '" Line="1">' +
                     metric_xml() + "</Method></Members></NamedType></Types></Namespace>"
                     "</Namespaces></Assembly></Target></Targets></CodeMetricsReport>",
                     encoding="utf-8",
                 )
-                manifest.append({"project": f"{group}/{name}/{name}.csproj", "report": report})
+                manifest.append({"project": f"{group}/{name}/{name}.csproj", "report": report, "target": name + ".csproj"})
             (output / "projects.json").write_text(json.dumps(manifest), encoding="utf-8")
             (output / "build-warnings.log").write_text("", encoding="utf-8")
             result = summarize(root, output)
