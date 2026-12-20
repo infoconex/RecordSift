@@ -30,4 +30,15 @@ Microsoft.CodeAnalysis.Metrics 4.14.0 was evaluated in [run 50694359680](https:/
 
 ## Baseline evidence
 
-Record the exact successful workflow run and source commit after reviewing the report. Compare like parser versions and build configurations when evaluating changes.
+[Windows metrics run 50695597049](https://github.com/infoconex/RecordSift/actions/runs/50695597049) measured [commit 021be884](https://github.com/infoconex/RecordSift/commit/021be88471d16b0ce1a502d2af3524f2914d8e31) using SDK 11.0.101. The workflow checks out the exact PR head. The self-test passed and all ten projects produced nonempty metrics. The tool version is recorded in the JSON.
+
+| Group | Physical lines | Classes | Interfaces | Named types | Methods | Accessors | Complexity |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Production | 4,309 | 50 | 4 | 57 | 139 | 180 | 726 |
+| Tests | 9,778 | 96 | 0 | 96 | 466 | 148 | 550 |
+
+The run reported zero unique build warning lines and two repeated method-body token groups. These are candidates for inspection, not confirmed defects.
+
+The largest production callable by the documented complexity measure was [RecordValidationPipeline.Process](https://github.com/infoconex/RecordSift/blob/021be88471d16b0ce1a502d2af3524f2914d8e31/src/RecordSift.Application/Importing/RecordValidationPipeline.cs#L93), at 56 and 201 lines. Other review candidates include [XlsxWorksheetReaderAdapter.Read](https://github.com/infoconex/RecordSift/blob/021be88471d16b0ce1a502d2af3524f2914d8e31/src/RecordSift.Infrastructure.Xlsx/XlsxWorksheetReaderAdapter.cs#L32), at 31 and 100 lines, and [XlsxWorksheetReaderAdapter.CheckPackage](https://github.com/infoconex/RecordSift/blob/021be88471d16b0ce1a502d2af3524f2914d8e31/src/RecordSift.Infrastructure.Xlsx/XlsxWorksheetReaderAdapter.cs#L142), at 14 and 61 lines. Review behavior and security boundaries before refactoring.
+
+Compare like parser versions and build configurations when evaluating changes. The workflow runs on tooling changes and manual dispatch, so ordinary source-only PRs do not automatically refresh this baseline.
