@@ -1,4 +1,4 @@
-# Measure source-based Microsoft code metrics without modifying any project.
+# Measure C# syntax using the Roslyn compiler shipped with the installed .NET SDK.
 [CmdletBinding()]
 param(
     [string]$OutputDirectory = 'TestResults/code-metrics'
@@ -12,12 +12,10 @@ $output = if ([IO.Path]::IsPathRooted($OutputDirectory)) {
     [IO.Path]::GetFullPath((Join-Path $root $OutputDirectory))
 }
 $tools = Join-Path ([IO.Path]::GetTempPath()) ('RecordSift-Metrics-' + [Guid]::NewGuid().ToString('N'))
-$version = '4.14.0'
 
 Push-Location $root
 try {
     New-Item -ItemType Directory -Force -Path $output, $tools | Out-Null
-
     & nuget restore RecordSift.sln -NonInteractive -PackagesDirectory packages -ConfigFile NuGet.Config
     if ($LASTEXITCODE -ne 0) { throw "Solution restore failed: $LASTEXITCODE" }
 
@@ -28,70 +26,35 @@ try {
     & $msbuild RecordSift.sln /m /t:Rebuild /p:Configuration=Release '/p:Platform=Any CPU' /verbosity:minimal "/flp:logfile=$warnings;warningsonly"
     if ($LASTEXITCODE -ne 0) { throw "Solution build failed: $LASTEXITCODE" }
 
-    # Tooling is isolated from the solution and its package manifests.
-    & nuget install Microsoft.CodeAnalysis.Metrics -Version $version -Source 'https://api.nuget.org/v3/index.json' -OutputDirectory $tools -NonInteractive -DirectDownload
-    if ($LASTEXITCODE -ne 0) { throw "Metrics tool installation failed: $LASTEXITCODE" }
-    $executables = @(Get-ChildItem -Path $tools -Recurse -Filter Metrics.exe -File)
-    if ($executables.Count -ne 1) { throw "Expected one Metrics.exe, found $($executables.Count)." }
-    $metrics = $executables[0].FullName
-
-    $projects = @(Get-ChildItem -Path src, tests -Recurse -Filter '*.csproj' -File | Sort-Object FullName)
-    if ($projects.Count -eq 0) { throw "No projects found." }
-    $solutionReport = Join-Path $output 'solution.metrics.xml'
-    & $metrics "/solution:$(Join-Path $root 'RecordSift.sln')" "/out:$solutionReport"
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $solutionReport)) {
-        throw "Solution metrics failed: $LASTEXITCODE"
-    }
-    [xml]$document = Get-Content -LiteralPath $solutionReport -Raw
-    $targets = @($document.SelectNodes('/CodeMetricsReport/Targets/Target'))
-    $manifest = @()
-    foreach ($project in $projects) {
-        $report = $solutionReport
-        $target = @($targets | Where-Object { [IO.Path]::GetFileName($_.GetAttribute('Name')) -eq $project.Name })
-        if ($target.Count -ne 1) { throw "Expected one metrics target for $($project.Name), found $($target.Count)." }
-        $sourceMetric = $target[0].SelectSingleNode('./Assembly/Metrics/Metric[@Name="SourceLines"]')
-        $sourceLines = if ($sourceMetric) { $sourceMetric.GetAttribute('Value') } else { 'missing' }
-
-        if ($sourceLines -eq 'missing' -or $sourceLines -eq '0') {
-            Write-Host "Solution metrics were empty for $($project.Name); retrying with explicit project configuration."
-            $report = Join-Path $output ($project.BaseName + '.metrics.xml')
-            $previousPlatform = $env:Platform
-            $previousConfiguration = $env:Configuration
-            try {
-                $env:Platform = 'AnyCPU'
-                $env:Configuration = 'Release'
-                & $metrics "/project:$($project.FullName)" "/out:$report"
-                if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $report)) {
-                    throw "Project metrics failed for $($project.Name): $LASTEXITCODE"
-                }
-            } finally {
-                $env:Platform = $previousPlatform
-                $env:Configuration = $previousConfiguration
-            }
-            [xml]$fallback = Get-Content -LiteralPath $report -Raw
-            $target = @($fallback.SelectNodes('/CodeMetricsReport/Targets/Target'))
-            if ($target.Count -ne 1) { throw "Expected one fallback target for $($project.Name)." }
-            $sourceMetric = $target[0].SelectSingleNode('./Assembly/Metrics/Metric[@Name="SourceLines"]')
-            $sourceLines = if ($sourceMetric) { $sourceMetric.GetAttribute('Value') } else { 'missing' }
-        }
-
-        $typeCount = $target[0].SelectNodes('.//NamedType').Count
-        $methodCount = $target[0].SelectNodes('.//Method').Count
-        Write-Host "Metrics $($project.Name): source=$sourceLines types=$typeCount methods=$methodCount"
-        if ($sourceLines -eq 'missing' -or $sourceLines -eq '0' -or $typeCount -eq 0 -or $methodCount -eq 0) {
-            $raw = $target[0].OuterXml
-            Write-Host $raw.Substring(0, [Math]::Min(3000, $raw.Length))
-            throw "Metrics contained no usable source for $($project.Name)."
-        }
-        $manifest += @{
-            project = [IO.Path]::GetRelativePath($root, $project.FullName).Replace('\', '/')
-            report = [IO.Path]::GetFileName($report)
-            target = $project.Name
-        }
-    }
-    $manifest | ConvertTo-Json -Depth 4 | Set-Content -Path (Join-Path $output 'projects.json') -Encoding utf8
-    & python (Join-Path $PSScriptRoot 'render_code_metrics.py') --root $root --input $output
-    if ($LASTEXITCODE -ne 0) { throw "Metrics report failed: $LASTEXITCODE" }
+    $sdk = (& dotnet --version).Trim()
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to identify the .NET SDK.' }
+    $major = [int]($sdk.Split('.')[0])
+    if ($major -lt 8) { throw '.NET SDK 8 or newer is required for the isolated metrics tool.' }
+    Write-Host "Building isolated Roslyn metrics tool with SDK $sdk"
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'SourceMetrics.cs') -Destination $tools
+    $project = @'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>__TFM__</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildSDKsPath)/../Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+</Project>
+'@
+    $project.Replace('__TFM__', "net$major.0") | Set-Content -LiteralPath (Join-Path $tools 'SourceMetrics.csproj') -Encoding utf8
+    $toolOutput = Join-Path $tools 'out'
+    & dotnet build (Join-Path $tools 'SourceMetrics.csproj') -c Release -o $toolOutput --nologo '-p:NuGetAudit=false'
+    if ($LASTEXITCODE -ne 0) { throw "Metrics tool build failed: $LASTEXITCODE" }
+    $tool = Join-Path $toolOutput 'SourceMetrics.dll'
+    & dotnet $tool --self-test
+    if ($LASTEXITCODE -ne 0) { throw "Metrics self-test failed: $LASTEXITCODE" }
+    & dotnet $tool --root $root --output $output
+    if ($LASTEXITCODE -ne 0) { throw "Metrics measurement failed: $LASTEXITCODE" }
     Write-Host "Code metrics report: $output"
 } finally {
     Pop-Location

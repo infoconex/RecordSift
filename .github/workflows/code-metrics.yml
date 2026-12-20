@@ -1,19 +1,17 @@
-name: Measure .NET Framework code metrics
+name: Measure .NET Framework source metrics
 
 on:
   pull_request:
     branches: [main]
     paths:
       - 'scripts/measure_code_metrics.ps1'
-      - 'scripts/render_code_metrics.py'
-      - 'scripts/test_render_code_metrics.py'
+      - 'scripts/SourceMetrics.cs'
       - '.github/workflows/code-metrics.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/measure_code_metrics.ps1'
-      - 'scripts/render_code_metrics.py'
-      - 'scripts/test_render_code_metrics.py'
+      - 'scripts/SourceMetrics.cs'
       - '.github/workflows/code-metrics.yml'
   workflow_dispatch:
 
@@ -30,12 +28,7 @@ jobs:
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           persist-credentials: false
-      - name: Test metrics summary
-        shell: pwsh
-        run: |
-          python -m unittest discover -s scripts -p 'test_render_code_metrics.py' -v
-          if ($LASTEXITCODE -ne 0) { throw 'Metrics summary tests failed.' }
-      - name: Measure production and test projects
+      - name: Measure production and test projects and verify the tool
         shell: pwsh
         run: |
           & .\scripts\measure_code_metrics.ps1

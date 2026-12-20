@@ -4,25 +4,30 @@ This measurement supports EQ-006 and [issue #278](https://github.com/infoconex/R
 
 ## Reproduce on Windows
 
-Install Visual Studio Build Tools with .NET Framework 4.8 targeting support, PowerShell 7, NuGet CLI and Python 3. From the repository root run
+Install Visual Studio Build Tools with .NET Framework 4.8 targeting support, PowerShell 7, NuGet CLI and .NET SDK 8 or newer. From the repository root run
 
 ```powershell
-python -m unittest discover -s scripts -p 'test_render_code_metrics.py' -v
 .\scripts\measure_code_metrics.ps1
 ```
 
-The script restores and rebuilds the solution, installs Microsoft.CodeAnalysis.Metrics 4.14.0 into a unique temporary directory, then runs Metrics.exe against the solution and validates each production and test target. If the solution loader returns an empty project, the script retries it with explicit Release and AnyCPU settings. Empty fallback data fails the run. It removes the temporary tool directory when finished. The [Microsoft tool package](https://www.nuget.org/packages/Microsoft.CodeAnalysis.Metrics/4.14.0) is MIT licensed and has no package dependencies. Tool installation is separate from the shipped packages. The script requires network access to NuGet.
+The script restores and rebuilds the solution, then builds a temporary metrics executable using the Roslyn assemblies included with the installed .NET SDK. It runs a self-test and parses the explicit C# Compile items in every production and test project. The temporary tool is removed after execution. Its SDK-style project is temporary and has no effect on the shipped projects.
 
-Outputs under `TestResults/code-metrics/` include solution XML, a project manifest, build warning log, JSON summary and Markdown summary. The [metrics workflow](../../.github/workflows/code-metrics.yml) runs when measurement tooling changes or on a manually authorized dispatch. It retains artifacts for 14 days. The normal Windows workflow remains the source of required build, test, compatibility and analyzer checks.
+Outputs under `TestResults/code-metrics/` include JSON and Markdown summaries and the MSBuild warning log. The [metrics workflow](../../.github/workflows/code-metrics.yml) runs when measurement tooling changes or on a manual dispatch. Artifacts are retained for 14 days. The normal Windows workflow remains the source of required build, test, compatibility and analyzer checks.
 
-## Interpretation
+## Measurement definitions
 
-Microsoft's source-based metrics supply source and executable lines, named types, method entries, cyclomatic complexity and maintainability index. The report lists production methods by complexity and then size for review. Tool results can differ from physical line counts, and generated code and compiler-created members can affect results.
+Roslyn parses C# 7.3 with the Release TRACE symbol. Physical lines include comments and blank lines. Class and interface counts are syntax declarations, so partial declarations count separately. Named types also include structures, enums and delegates. Methods include constructors, destructors and operators. Local functions and accessors are counted separately.
 
-Class and interface declaration counts are **lexical estimates** from explicit project Compile items. They may miss multiline declarations or misread unusual formatting. Repeated blocks are **lexical candidates** within a production project, based on exact five trimmed, nonblank, non-comment lines across different files, with at least 100 characters. Overlapping candidates may be counted separately. They do not establish semantic duplication or a duplication percentage. Generated designer files are excluded from the block search.
+Complexity starts at one per executable method or local function. The tool adds one for each if, loop, non-default switch case, catch, conditional expression, logical AND, logical OR and null-coalescing expression. Lambda decisions are attributed to the enclosing callable. Local function decisions are counted separately. Abstract declarations have zero complexity. The report ranks production callables by this measure and size.
 
-The warning count is the number of distinct warning lines in the MSBuild warning log. Existing Windows CI separately enforces IDE1006 and the repository's architecture and compatibility checks. Cognitive complexity is not supplied by the Microsoft metrics tool. A dedicated analyzer would require a separate evaluation. No finding count is a substitute for reviewing the code in context.
+Duplicate candidates are exact matches of at least 20 Roslyn tokens in method bodies after removing trivia. Token text, including identifiers and literals, remains significant. Generated designer files are excluded from this comparison. Candidates can overlap and do not measure semantic duplication. The JSON lists their locations for review.
+
+The build warning count uses distinct MSBuild warning lines. Existing Windows CI also enforces IDE1006 and other repository checks. Cognitive complexity and maintainability index are not measured by this tool. The metrics do not establish correctness or replace code review.
+
+## Tool evaluation
+
+Microsoft.CodeAnalysis.Metrics 4.14.0 was evaluated in [run 50694359680](https://github.com/infoconex/RecordSift/actions/runs/50694359680) and [run 50694795914](https://github.com/infoconex/RecordSift/actions/runs/50694795914). The project loader returned zero source lines for some legacy projects despite a successful tool exit. The SDK Roslyn syntax approach avoids that project-loading dependency. Its complexity definition differs from Microsoft's metrics and should be compared only with the same definition and parser version.
 
 ## Baseline evidence
 
-Record the exact successful workflow run and source commit after reviewing the generated report. Compare like tool versions and build configurations when evaluating changes.
+Record the exact successful workflow run and source commit after reviewing the report. Compare like parser versions and build configurations when evaluating changes.
