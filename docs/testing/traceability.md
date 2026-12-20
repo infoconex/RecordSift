@@ -196,3 +196,7 @@
 ## Release 0.1 exit conditions
 
 Every in-scope Must scenario has an automated passing test or approved, reproducible manual evidence. The executable test/check column and evidence column are populated in the implementation PR, and the declared framework/toolchain is verified before release. Scenarios for deferred target frameworks are explicitly recorded as deferred even when they share a requirement with release 0.1.
+
+### NFR-007 XLSX arithmetic regression
+
+`XlsxCellAccountingTests` in `RecordSift.Infrastructure.Xlsx.Tests` exercises the internal cumulative cell budget at the Int32 boundary and at the maximum configured budget. The existing NFR-007 acceptance scenarios continue to verify observable importer behavior. See the associated CI run for execution evidence.

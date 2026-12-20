@@ -87,14 +87,13 @@ namespace RecordSift.Infrastructure.Xlsx
 
                         var worksheet = workbook.Name;
                         var records = new List<XlsxRecord>();
-                        var totalCells = 0;
+                        long totalCells = 0;
                         while (workbook.Read())
                         {
-                            if (workbook.Depth + 1 > maxRows || workbook.FieldCount > maxColumns ||
-                                workbook.FieldCount > maxRows * (long)maxColumns - totalCells)
+                            if (workbook.Depth >= maxRows || workbook.FieldCount > maxColumns ||
+                                !TryAddCells(ref totalCells, workbook.FieldCount, maxRows, maxColumns))
                                 return Error(DiagnosticCodes.SourceLimitExceeded);
 
-                            totalCells += workbook.FieldCount;
                             var values = new List<string>();
                             var hasContent = false;
                             for (var i = 0; i < workbook.FieldCount; i++)
@@ -129,6 +128,15 @@ namespace RecordSift.Infrastructure.Xlsx
                 // Do not pass parser exceptions, paths or untrusted worksheet values outward.
                 return Error(DiagnosticCodes.MalformedSource);
             }
+        }
+
+        internal static bool TryAddCells(ref long totalCells, int fieldCount, int maxRows, int maxColumns)
+        {
+            if (fieldCount > (long)maxRows * maxColumns - totalCells)
+                return false;
+
+            totalCells += fieldCount;
+            return true;
         }
 
         private static string CheckPackage(Stream stream, int maxBytes)
