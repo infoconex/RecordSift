@@ -109,6 +109,8 @@ Source-level failures are distinguished from rejected records, and reporting con
 
 ## Independent engineering issues
 
+- [Windows performance baselines](testing/performance-benchmarks.md) — repeatable import, allocation and cancellation measurements for [#300](https://github.com/infoconex/RecordSift/issues/300).
+
 - [#51 — Behavioral specification](https://github.com/infoconex/RecordSift/issues/51)
 - [#52 — TDD and test types](https://github.com/infoconex/RecordSift/issues/52)
 - [#53 — Scenario/test traceability](https://github.com/infoconex/RecordSift/issues/53)

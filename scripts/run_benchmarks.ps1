@@ -104,6 +104,7 @@ try {
     $summary.Add('# RecordSift performance baseline')
     $summary.Add('')
     $summary.Add("Commit: $sha")
+    $summary.Add("OS: $($report.OS) | CPU: $cpu | Image: $($report.RunnerImage) $($report.RunnerImageVersion)")
     $summary.Add('')
     $summary.Add('| Mode | Format | Records | Invalid % | Median ms | Records/s | Bytes/record | Peak MiB | Cancel ms |')
     $summary.Add('|---|---|---:|---:|---:|---:|---:|---:|---:|')
