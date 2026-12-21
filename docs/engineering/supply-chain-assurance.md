@@ -37,3 +37,9 @@ The existing Windows NuGet vulnerability audit and [release governance](release-
 [Issue #342](https://github.com/infoconex/RecordSift/issues/342) compared two clean Windows builds of the same source in different checkout paths. The [experiment and per-artifact results](build-reproducibility.md) record different DLLs, PDBs and complete packages, with identical XML documentation. All 15 recorded restored package archive hashes matched. ZIP entry timestamps also differed. The [checked-in comparison](evidence/build-reproducibility-2026-12-21.json) preserves the measured hashes and environment details.
 
 The experiment leaves build settings and release governance unchanged. Deterministic compilation, path mapping, fixed package timestamps and signed attestations remain separately reviewable decisions. The [Phase 4 assessment](phase-4-quality-assessment.md) retains the original equal weights and 4.6 score.
+
+## Deterministic build experiment
+
+[Issue #344](https://github.com/infoconex/RecordSift/issues/344) tested deterministic compilation, checkout-root path mapping and NuGet timestamp options on independent Windows jobs. The [experiment](deterministic-build-experiment.md) records matching mapped binaries and fixed-timestamp packages for the tested source and environment. The [comparison JSON](evidence/deterministic-build-experiment-2026-12-21.json) preserves hashes and settings.
+
+Production build and release defaults remain unchanged. The [Phase 5 assessment](phase-5-quality-assessment.md) retains the original equal weights and 4.6 score. Adoption and signed attestations remain separately reviewable.
