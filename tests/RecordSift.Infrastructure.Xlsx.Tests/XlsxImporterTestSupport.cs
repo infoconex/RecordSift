@@ -132,7 +132,8 @@ namespace RecordSift.Infrastructure.Xlsx.Tests
         }
 
         protected static byte[] WithSharedStrings(string sharedStringsXml,
-            string partName = "sharedStrings.xml", string relationshipKind = "sharedStrings")
+            string partName = "sharedStrings.xml", string relationshipKind = "sharedStrings",
+            string relationshipNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/")
         {
             var fixture = Convert.FromBase64String(ValidWorkbook);
             using (var input = new MemoryStream(fixture))
@@ -158,8 +159,7 @@ namespace RecordSift.Infrastructure.Xlsx.Tests
                                     Assert.That(relationships, Does.Contain("</Relationships>"));
                                     var sharedStringsRelationship =
                                         "<Relationship Id=\"sharedStringsGuardTest\" " +
-                                        "Type=\"http://schemas.openxmlformats.org/" +
-                                        "officeDocument/2006/relationships/" + relationshipKind + "\" " +
+                                        "Type=\"" + relationshipNamespace + relationshipKind + "\" " +
                                         "Target=\"" + partName + "\"/>";
                                     relationships = relationships.Replace("</Relationships>",
                                         sharedStringsRelationship + "</Relationships>");
