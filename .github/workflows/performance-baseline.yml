@@ -1,0 +1,41 @@
+name: Windows performance baseline
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'benchmarks/**'
+      - 'scripts/run_benchmarks.ps1'
+      - '.github/workflows/performance-baseline.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'benchmarks/**'
+      - 'scripts/run_benchmarks.ps1'
+      - '.github/workflows/performance-baseline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    name: Measure Windows net48 import performance
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Build and measure
+        shell: pwsh
+        run: ./scripts/run_benchmarks.ps1
+      - name: Upload measurements
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: recordsift-performance-${ github.run_id }
+          path: TestResults/benchmarks/
+          if-no-files-found: error
+          retention-days: 30
