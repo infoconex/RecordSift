@@ -27,6 +27,7 @@
   </ItemGroup>
   <ItemGroup><Compile Include="XlsxImporterAcceptanceTests.cs" />
     <Compile Include="XlsxCellAccountingTests.cs" />
+    <Compile Include="XlsxReaderFailureClassificationTests.cs" />
     <Compile Include="XlsxWorksheetSelectionAcceptanceTests.cs" /><None Include="packages.config" /></ItemGroup>
   <ItemGroup><ProjectReference Include="..\..\src\RecordSift.Infrastructure.Xlsx\RecordSift.Infrastructure.Xlsx.csproj"><Project>{D46162A5-14B0-42E1-9C8E-3954C3B94365}</Project><Name>RecordSift.Infrastructure.Xlsx</Name></ProjectReference>
 <ProjectReference Include="..\..\src\RecordSift.Application\RecordSift.Application.csproj"><Project>{A1EC796C-6724-4195-BFAF-98326A5C1868}</Project><Name>RecordSift.Application</Name></ProjectReference>

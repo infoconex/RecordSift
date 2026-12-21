@@ -200,3 +200,11 @@ Every in-scope Must scenario has an automated passing test or approved, reproduc
 ### NFR-007 XLSX arithmetic regression
 
 `XlsxCellAccountingTests` in `RecordSift.Infrastructure.Xlsx.Tests` exercises the internal cumulative cell budget at the Int32 boundary and at the maximum configured budget. The existing NFR-007 acceptance scenarios continue to verify observable importer behavior. See the associated CI run for execution evidence.
+
+### Validation pipeline regression coverage
+
+`RecordValidationPipelineTests` adds application-level regression checks for FR-022, FR-028, FR-031 and FR-032. These verify validation and diagnostic order, provenance, duplicate state, conversion overflow, fail-fast prefixes, cancellation at the final record boundary and propagation of caller rule exceptions. Existing scenario tests remain the acceptance evidence.
+
+### XLSX failure classification regression coverage
+
+`XlsxReaderFailureClassificationTests` verifies sanitized, atomic source failures and caller-owned stream lifetime for I/O, access, invalid-operation and invalid-data failures. A synthetic fatal exception verifies that fatal failures are not classified as malformed input. Existing NFR-006 and NFR-008 tests cover corrupt ZIP and XML inputs.

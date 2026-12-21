@@ -43,75 +43,129 @@ namespace RecordSift.Infrastructure.Xlsx
                 throw new ArgumentException(DomainMessageResources.DiagnosticWorksheetBlank,
                     nameof(worksheetName));
 
+            using (var buffer = new MemoryStream())
+            {
+                var sourceError = BufferSource(source, buffer, maxBytes);
+                if (sourceError != null)
+                    return Error(sourceError);
+
+                buffer.Position = 0;
+                string packageError;
+                try
+                {
+                    packageError = CheckPackage(buffer, maxBytes);
+                }
+                catch (IOException)
+                {
+                    return Error(DiagnosticCodes.SourceUnreadable);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    return Error(DiagnosticCodes.SourceUnreadable);
+                }
+                catch (Exception error) when (error is InvalidDataException ||
+                    error is XmlException || error is NotSupportedException)
+                {
+                    return Error(DiagnosticCodes.MalformedSource);
+                }
+
+                if (packageError != null)
+                    return Error(packageError);
+
+                buffer.Position = 0;
+                return ReadWorkbook(buffer, maxRows, maxColumns, maxCellCharacters, worksheetName);
+            }
+        }
+
+        private static string BufferSource(Stream source, MemoryStream buffer, int maxBytes)
+        {
+            var bytes = new byte[BufferSize];
+            while (true)
+            {
+                int count;
+                try
+                {
+                    count = source.Read(bytes, 0, bytes.Length);
+                }
+                catch (IOException)
+                {
+                    return DiagnosticCodes.SourceUnreadable;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    return DiagnosticCodes.SourceUnreadable;
+                }
+                catch (Exception error) when (IsNonFatal(error))
+                {
+                    // Caller-provided streams can throw arbitrary exceptions.
+                    return DiagnosticCodes.MalformedSource;
+                }
+
+                if (count == 0)
+                    return null;
+                if (count > maxBytes - buffer.Length)
+                    return DiagnosticCodes.SourceLimitExceeded;
+                // A custom stream must not report an invalid number of bytes.
+                if (count < 0 || count > bytes.Length)
+                    return DiagnosticCodes.MalformedSource;
+                buffer.Write(bytes, 0, count);
+            }
+        }
+
+        private static XlsxReadResult ReadWorkbook(Stream buffer, int maxRows,
+            int maxColumns, int maxCellCharacters, string worksheetName)
+        {
             try
             {
-                using (var buffer = new MemoryStream())
+                using (var workbook = ExcelReaderFactory.CreateOpenXmlReader(buffer,
+                    new ExcelReaderConfiguration { LeaveOpen = true }))
                 {
-                    var bytes = new byte[BufferSize];
-                    int count;
-                    while ((count = source.Read(bytes, 0, bytes.Length)) != 0)
+                    if (workbook.ResultsCount == 0)
+                        return Error(DiagnosticCodes.MalformedSource);
+
+                    if (worksheetName != null)
                     {
-                        if (count > maxBytes - buffer.Length)
-                            return Error(DiagnosticCodes.SourceLimitExceeded);
-                        buffer.Write(bytes, 0, count);
-                    }
-
-                    buffer.Position = 0;
-                    var packageError = CheckPackage(buffer, maxBytes);
-                    if (packageError != null)
-                        return Error(packageError);
-
-                    buffer.Position = 0;
-                    using (var workbook = ExcelReaderFactory.CreateOpenXmlReader(buffer,
-                        new ExcelReaderConfiguration { LeaveOpen = true }))
-                    {
-                        if (workbook.ResultsCount == 0)
-                            return Error(DiagnosticCodes.MalformedSource);
-
-                        if (worksheetName != null)
+                        var selected = false;
+                        do
                         {
-                            var selected = false;
-                            do
+                            if (string.Equals(workbook.Name, worksheetName,
+                                StringComparison.Ordinal))
                             {
-                                if (string.Equals(workbook.Name, worksheetName,
-                                    StringComparison.Ordinal))
-                                {
-                                    selected = true;
-                                    break;
-                                }
-                            } while (workbook.NextResult());
-
-                            if (!selected)
-                                return Error(DiagnosticCodes.WorksheetNotFound);
-                        }
-
-                        var worksheet = workbook.Name;
-                        var records = new List<XlsxRecord>();
-                        long totalCells = 0;
-                        while (workbook.Read())
-                        {
-                            if (workbook.Depth >= maxRows || workbook.FieldCount > maxColumns ||
-                                !TryAddCells(ref totalCells, workbook.FieldCount, maxRows, maxColumns))
-                                return Error(DiagnosticCodes.SourceLimitExceeded);
-
-                            var values = new List<string>();
-                            var hasContent = false;
-                            for (var i = 0; i < workbook.FieldCount; i++)
-                            {
-                                var value = workbook.GetValue(i);
-                                var cell = value is DateTime
-                                    ? ((DateTime)value).ToString("o", CultureInfo.InvariantCulture)
-                                    : Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
-                                if (cell.Length > maxCellCharacters)
-                                    return Error(DiagnosticCodes.SourceLimitExceeded);
-                                values.Add(cell);
-                                if (!string.IsNullOrWhiteSpace(cell)) hasContent = true;
+                                selected = true;
+                                break;
                             }
-                            if (hasContent)
-                                records.Add(new XlsxRecord(workbook.Depth + 1, values));
-                        }
-                        return XlsxReadResult.Success(worksheet, records);
+                        } while (workbook.NextResult());
+
+                        if (!selected)
+                            return Error(DiagnosticCodes.WorksheetNotFound);
                     }
+
+                    var worksheet = workbook.Name;
+                    var records = new List<XlsxRecord>();
+                    long totalCells = 0;
+                    while (workbook.Read())
+                    {
+                        if (workbook.Depth >= maxRows || workbook.FieldCount > maxColumns ||
+                            !TryAddCells(ref totalCells, workbook.FieldCount, maxRows, maxColumns))
+                            return Error(DiagnosticCodes.SourceLimitExceeded);
+
+                        var values = new List<string>();
+                        var hasContent = false;
+                        for (var i = 0; i < workbook.FieldCount; i++)
+                        {
+                            var value = workbook.GetValue(i);
+                            var cell = value is DateTime
+                                ? ((DateTime)value).ToString("o", CultureInfo.InvariantCulture)
+                                : Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+                            if (cell.Length > maxCellCharacters)
+                                return Error(DiagnosticCodes.SourceLimitExceeded);
+                            values.Add(cell);
+                            if (!string.IsNullOrWhiteSpace(cell)) hasContent = true;
+                        }
+                        if (hasContent)
+                            records.Add(new XlsxRecord(workbook.Depth + 1, values));
+                    }
+                    return XlsxReadResult.Success(worksheet, records);
                 }
             }
             catch (IOException)
@@ -122,12 +176,19 @@ namespace RecordSift.Infrastructure.Xlsx
             {
                 return Error(DiagnosticCodes.SourceUnreadable);
             }
-            catch (Exception error) when (!(error is OutOfMemoryException) &&
-                !(error is StackOverflowException) && !(error is System.Threading.ThreadAbortException))
+            catch (Exception error) when (IsNonFatal(error))
             {
-                // Do not pass parser exceptions, paths or untrusted worksheet values outward.
+                // The vendor can raise ordinary .NET exceptions for malformed XML
+                // and ZIP content. Keep this fallback within the parser session.
                 return Error(DiagnosticCodes.MalformedSource);
             }
+        }
+
+        private static bool IsNonFatal(Exception error)
+        {
+            return !(error is OutOfMemoryException) &&
+                !(error is StackOverflowException) &&
+                !(error is System.Threading.ThreadAbortException);
         }
 
         internal static bool TryAddCells(ref long totalCells, int fieldCount, int maxRows, int maxColumns)
