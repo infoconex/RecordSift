@@ -220,3 +220,7 @@ The existing XLSX importer tests are grouped into focused compatibility, culture
 ### CSV character-budget regression coverage
 
 `CharacterLimitedTextReaderTests` checks exact-budget EOF, single and bulk overrun, zero-count reads and caller ownership for NFR-007. The parser-level adversarial tests remain in place.
+
+### Readable report status regression coverage
+
+`ReadableReportStatusTests` verifies FR-037 status, singular and plural counts, record/source field metadata, diagnostic order and omission of caller-supplied values.
