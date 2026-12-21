@@ -37,6 +37,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CharacterLimitedTextReaderTests.cs" />
     <Compile Include="CsvAdapterContractConformanceTests.cs" />
     <Compile Include="CsvHeaderPolicyTests.cs" />
     <Compile Include="CsvImporterIntegrationTests.cs" />

@@ -216,3 +216,7 @@ Every in-scope Must scenario has an automated passing test or approved, reproduc
 ### XLSX fixture organization
 
 The existing XLSX importer tests are grouped into focused compatibility, culture, resource-limit, malformed-workbook, security and cancellation fixtures. Shared workbook builders remain in `XlsxImporterTestSupport`. Test names, scenario properties and assertions are preserved. Traceability references above use the new fixture names where applicable.
+
+### CSV character-budget regression coverage
+
+`CharacterLimitedTextReaderTests` checks exact-budget EOF, single and bulk overrun, zero-count reads and caller ownership for NFR-007. The parser-level adversarial tests remain in place.
