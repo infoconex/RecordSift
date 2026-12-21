@@ -1,0 +1,42 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directory: /src/RecordSift.Infrastructure.Csv
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directory: /src/RecordSift.Infrastructure.Xlsx
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directory: /tests/RecordSift.Application.Tests
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directory: /tests/RecordSift.Domain.Tests
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directory: /tests/RecordSift.Infrastructure.Csv.Tests
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directory: /tests/RecordSift.Infrastructure.Reporting.Tests
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directory: /tests/RecordSift.Infrastructure.Xlsx.Tests
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
