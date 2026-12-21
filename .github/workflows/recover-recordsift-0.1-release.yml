@@ -23,7 +23,7 @@ jobs:
       PUBLISHED_SOURCE_SHA: 2db5c86bc26010afcb83c2e455d2471d8c9340d6
     steps:
       - name: Checkout the reviewed verification fix on main
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Validate installed package and run isolated net48 consumer
@@ -52,7 +52,7 @@ jobs:
       ORIGINAL_NUPKG_SHA256: c6e96f76693358125346d31829bc8a016c75af13aab3261566a6e6033f7c052a
     steps:
       - name: Checkout the exact published source for approved release notes
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 2db5c86bc26010afcb83c2e455d2471d8c9340d6
           persist-credentials: false
