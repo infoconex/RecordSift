@@ -232,7 +232,7 @@ package RecordSift.Infrastructure.Csv System.Numerics.Vectors=4.5.0
 package RecordSift.Infrastructure.Csv System.Runtime.CompilerServices.Unsafe=6.0.0
 package RecordSift.Infrastructure.Csv System.Threading.Tasks.Extensions=4.5.4
 package RecordSift.Infrastructure.Xlsx ExcelDataReader=3.9.0
-package RecordSift.Infrastructure.Xlsx System.ValueTuple=4.5.0
+package RecordSift.Infrastructure.Xlsx System.ValueTuple=4.6.2
 project RecordSift.Application target=v4.8 output=Library
 project RecordSift.Domain target=v4.8 output=Library
 project RecordSift.Infrastructure.Csv target=v4.8 output=Library

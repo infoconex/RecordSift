@@ -47,7 +47,7 @@ try {
         'System.Numerics.Vectors' = '4.5.0'
         'System.Runtime.CompilerServices.Unsafe' = '6.0.0'
         'System.Threading.Tasks.Extensions' = '4.5.4'
-        'System.ValueTuple' = '4.5.0'
+        'System.ValueTuple' = '4.6.2'
     }
     foreach ($package in $expectedPackages.GetEnumerator()) {
         $path = Join-Path $packages "$($package.Key).$($package.Value)"
