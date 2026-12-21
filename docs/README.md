@@ -109,6 +109,8 @@ Source-level failures are distinguished from rejected records, and reporting con
 
 ## Independent engineering issues
 
+- [Phase 3 quality assessment](engineering/phase-3-quality-assessment.md) — measured evidence, remaining decisions and CASE-009 reassessment for [#328](https://github.com/infoconex/RecordSift/issues/328).
+
 - [Spreadsheet reporting review](engineering/spreadsheet-reporting-review.md) — optional capability evaluation for [#318](https://github.com/infoconex/RecordSift/issues/318).
 
 - [Cancellation and resource review](engineering/cancellation-resource-review.md) — bounded source-read tests and the remaining limits for [#304](https://github.com/infoconex/RecordSift/issues/304).
