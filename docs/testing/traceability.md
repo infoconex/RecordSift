@@ -224,3 +224,7 @@ The existing XLSX importer tests are grouped into focused compatibility, culture
 ### Readable report status regression coverage
 
 `ReadableReportStatusTests` verifies FR-037 status, singular and plural counts, record/source field metadata, diagnostic order and omission of caller-supplied values.
+
+### Strict XLSX relationship regression coverage
+
+`XlsxStrictRelationshipTests` checks strict-namespace binary spreadsheet relationships for NFR-008, with bounded synthetic workbooks and atomic sanitized failures. Transitional relationships remain covered by `XlsxSecurityRegressionTests`.

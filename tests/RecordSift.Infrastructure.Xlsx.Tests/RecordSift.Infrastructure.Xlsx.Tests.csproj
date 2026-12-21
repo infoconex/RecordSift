@@ -32,6 +32,7 @@
     <Compile Include="XlsxResourceLimitTests.cs" />
     <Compile Include="XlsxMalformedWorkbookTests.cs" />
     <Compile Include="XlsxSecurityRegressionTests.cs" />
+    <Compile Include="XlsxStrictRelationshipTests.cs" />
     <Compile Include="XlsxCancellationTests.cs" />
     <Compile Include="XlsxCellAccountingTests.cs" />
     <Compile Include="XlsxReaderFailureClassificationTests.cs" />
