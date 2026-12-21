@@ -117,6 +117,8 @@ Source-level failures are distinguished from rejected records, and reporting con
 
 - [Supply-chain assurance](engineering/supply-chain-assurance.md) — runtime inventory, action pinning and provenance evidence for [#302](https://github.com/infoconex/RecordSift/issues/302).
 - [Clean Windows build reproducibility](engineering/build-reproducibility.md) — two-build comparison and limitations for [#342](https://github.com/infoconex/RecordSift/issues/342).
+- [Deterministic build experiment](engineering/deterministic-build-experiment.md) — controlled Windows compiler and NuGet comparisons for [#344](https://github.com/infoconex/RecordSift/issues/344).
+- [Phase 5 quality assessment](engineering/phase-5-quality-assessment.md) — CASE-009 reassessment and remaining decisions.
 - [Phase 4 build assurance assessment](engineering/phase-4-quality-assessment.md) — CASE-009 reassessment and remaining decisions.
 
 - [Windows performance baselines](testing/performance-benchmarks.md) — repeatable import, allocation and cancellation measurements for [#300](https://github.com/infoconex/RecordSift/issues/300).
@@ -141,3 +143,4 @@ Source-level failures are distinguished from rejected records, and reporting con
 ## Delivery policy
 
 As of November 11, 2026, `main` is the ordinary issue-integration target; `modernization/case-study` remains isolated for research. The historical `release/0.1` and `release/0.2` branches were retired. For current development, open an issue and create `issue/<number>-<slug>` from `main`; use TDD where appropriate, then review and squash merge into protected `main` only after all four required job checks and applicable owner approval, followed by postmerge verification. A future maintenance/release branch requires separately authorized scope and must follow the formal source-promotion GO process. A source merge does **not** authorize tagging, a GitHub release, a version change, or public NuGet distribution. The PR template and CI checks are already implemented.
+
