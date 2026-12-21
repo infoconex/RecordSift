@@ -1,0 +1,107 @@
+name: Deterministic build experiment
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/deterministic-build-experiment.yml'
+      - 'scripts/measure_build_reproducibility.ps1'
+      - 'scripts/compare_build_reproducibility.py'
+      - 'scripts/compare_deterministic_builds.py'
+      - 'scripts/test_deterministic_builds.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deterministic-build-experiment.yml'
+      - 'scripts/measure_build_reproducibility.ps1'
+      - 'scripts/compare_build_reproducibility.py'
+      - 'scripts/compare_deterministic_builds.py'
+      - 'scripts/test_deterministic_builds.py'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.mode }} build ${{ matrix.label }}
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: deterministic
+            label: A
+            checkout: experiment/a
+          - mode: deterministic
+            label: B
+            checkout: experiment/nested/b
+          - mode: deterministic
+            label: C
+            checkout: experiment/a
+          - mode: mapped
+            label: A
+            checkout: experiment/a
+          - mode: mapped
+            label: B
+            checkout: experiment/nested/b
+          - mode: mapped
+            label: C
+            checkout: experiment/a
+    steps:
+      - name: Check out the exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ matrix.checkout }}
+          persist-credentials: false
+          clean: true
+      - name: Measure compiler and package variants
+        shell: pwsh
+        working-directory: ${{ matrix.checkout }}
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          COMPILER_MODE: ${{ matrix.mode }}
+        run: |
+          ./scripts/measure_build_reproducibility.ps1 -SourceCommit $env:SOURCE_COMMIT -OutputDirectory (Join-Path $env:RUNNER_TEMP 'experiment') -CompilerMode $env:COMPILER_MODE -MeasurePackageVariants
+      - name: Upload measured outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: experiment-${{ matrix.mode }}-${{ matrix.label }}
+          path: ${{ runner.temp }}/experiment/
+          if-no-files-found: error
+          retention-days: 30
+
+  compare:
+    name: Compare deterministic build experiments
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out comparison tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Download experiment outputs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: experiment-*
+          path: inputs
+      - name: Test comparison tooling
+        run: python3 -m unittest discover -s scripts -p test_deterministic_builds.py
+      - name: Compare builds and packages
+        shell: bash
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          python3 scripts/compare_deterministic_builds.py inputs --expected-source "$SOURCE_COMMIT" --output comparison > comparison-summary.md
+          cat comparison-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload comparison report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deterministic-comparison
+          path: comparison/
+          if-no-files-found: error
+          retention-days: 30

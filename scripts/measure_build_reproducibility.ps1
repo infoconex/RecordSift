@@ -2,12 +2,20 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$SourceCommit,
-    [Parameter(Mandatory = $true)][string]$OutputDirectory
+    [Parameter(Mandatory = $true)][string]$OutputDirectory,
+    [ValidateSet('baseline', 'deterministic', 'mapped')][string]$CompilerMode = 'baseline',
+    [switch]$MeasurePackageVariants
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$compilerArguments = @()
+if ($CompilerMode -ne 'baseline') { $compilerArguments += '/p:Deterministic=true' }
+if ($CompilerMode -eq 'mapped') {
+    if ($root -match '[;,=]') { throw 'Checkout path contains an MSBuild property separator.' }
+    $compilerArguments += "/p:PathMap=$root=/_/recordsift"
+}
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw 'Measurement output must not already exist.' }
 if (Test-Path -LiteralPath (Join-Path $root 'packages')) { throw 'Use a clean checkout without a packages directory.' }
@@ -45,7 +53,9 @@ try {
         & $nuget restore RecordSift.sln -NonInteractive -PackagesDirectory packages -ConfigFile NuGet.Config
         if ($LASTEXITCODE -ne 0) { throw 'NuGet restore failed.' }
         $log = Join-Path $temporary 'msbuild-diagnostic.log'
-        & $msbuild RecordSift.sln /m /t:Rebuild /p:Configuration=Release '/p:Platform=Any CPU' /verbosity:minimal "/flp:logfile=$log;verbosity=diagnostic;encoding=UTF-8"
+        $buildArguments = @('RecordSift.sln', '/m', '/t:Rebuild', '/p:Configuration=Release', '/p:Platform=Any CPU', '/verbosity:minimal') + $compilerArguments
+        $loggingArgument = "/flp:logfile=$log;verbosity=diagnostic;encoding=UTF-8"
+        & $msbuild @buildArguments $loggingArgument
         if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
 
         $components = @('Domain', 'Application', 'Infrastructure.Csv', 'Infrastructure.Reporting', 'Infrastructure.Xlsx')
@@ -60,7 +70,7 @@ try {
             foreach ($component in $components) {
                 $name = "RecordSift.$component"
                 $project = Join-Path $root "src\$name\$name.csproj"
-                $evaluation = @(& $msbuild $project -nologo /p:Configuration=Release /p:Platform=AnyCPU "-getProperty:$properties")
+                $evaluation = @(& $msbuild $project -nologo /p:Configuration=Release /p:Platform=AnyCPU "-getProperty:$properties" @compilerArguments)
                 if ($LASTEXITCODE -ne 0) { throw "Project property evaluation failed: $name" }
                 $evaluated = ($evaluation -join [Environment]::NewLine) | ConvertFrom-Json
                 @{ project = $name; properties = $evaluated.Properties }
@@ -115,6 +125,27 @@ try {
         if (-not (Test-Path -LiteralPath $packageFile)) { throw 'Candidate package missing.' }
         Copy-Item -LiteralPath $packageFile -Destination (Join-Path $output 'files\RecordSift.0.1.0-rc.1.nupkg')
 
+        $sourceEpoch = $null
+        if ($MeasurePackageVariants) {
+            $sourceEpoch = (& git -C $root show -s '--format=%ct' $SourceCommit).Trim()
+            if ($LASTEXITCODE -ne 0 -or $sourceEpoch -notmatch '^\d+$') { throw 'Cannot determine source commit timestamp.' }
+            $stage = Join-Path $packageDirectory 'staging'
+            $manifest = Join-Path $stage 'RecordSift.nuspec'
+            if (-not (Test-Path -LiteralPath $manifest)) { throw 'Staged nuspec missing.' }
+            foreach ($variant in @('clock', 'fixed')) {
+                $variantDirectory = Join-Path $output "nuget-$variant"
+                New-Item -ItemType Directory -Path $variantDirectory | Out-Null
+                $packArguments = @('pack', $manifest, '-BasePath', $stage, '-OutputDirectory', $variantDirectory,
+                    '-Version', '0.1.0-rc.1', '-NonInteractive', '-Deterministic')
+                if ($variant -eq 'fixed') { $packArguments += @('-DeterministicTimestamp', $sourceEpoch) }
+                & $nuget @packArguments
+                if ($LASTEXITCODE -ne 0) { throw "NuGet $variant pack failed." }
+                if (-not (Test-Path -LiteralPath (Join-Path $variantDirectory 'RecordSift.0.1.0-rc.1.nupkg'))) {
+                    throw "NuGet $variant package missing."
+                }
+            }
+        }
+
         $environment = [ordered]@{
             sourceCommit = $actualCommit
             checkoutPath = $root
@@ -132,11 +163,19 @@ try {
             targetingPackPath = $targetingPack
             targetingPackFiles = $packFiles
             configuration = 'Release|Any CPU'
-            buildCommand = 'msbuild RecordSift.sln /m /t:Rebuild /p:Configuration=Release /p:Platform=Any CPU'
+            buildCommand = ('msbuild ' + ($buildArguments -join ' '))
             assemblyMetadata = $assemblyMetadata
             projectSettings = $projectSettings
             observedCompilerTaskParameters = $compilerParameters
             restoredPackages = $packages
+        }
+        if ($CompilerMode -ne 'baseline' -or $MeasurePackageVariants) {
+            $environment['experiment'] = @{
+                compilerMode = $CompilerMode
+                compilerArguments = $compilerArguments
+                packageVariantsMeasured = [bool]$MeasurePackageVariants
+                sourceDateEpoch = $sourceEpoch
+            }
         }
         $json = $environment | ConvertTo-Json -Depth 12
         [IO.File]::WriteAllText((Join-Path $output 'environment.json'), $json, [Text.UTF8Encoding]::new($false))
