@@ -109,6 +109,8 @@ Source-level failures are distinguished from rejected records, and reporting con
 
 ## Independent engineering issues
 
+- [Spreadsheet reporting review](engineering/spreadsheet-reporting-review.md) — optional capability evaluation for [#318](https://github.com/infoconex/RecordSift/issues/318).
+
 - [Cancellation and resource review](engineering/cancellation-resource-review.md) — bounded source-read tests and the remaining limits for [#304](https://github.com/infoconex/RecordSift/issues/304).
 
 - [Supply-chain assurance](engineering/supply-chain-assurance.md) — runtime inventory, action pinning and provenance evidence for [#302](https://github.com/infoconex/RecordSift/issues/302).
