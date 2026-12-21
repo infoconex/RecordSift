@@ -25,7 +25,7 @@
         <dependency id="System.Numerics.Vectors" version="[4.5.0]" />
         <dependency id="System.Runtime.CompilerServices.Unsafe" version="[6.0.0]" />
         <dependency id="System.Threading.Tasks.Extensions" version="[4.5.4]" />
-        <dependency id="System.ValueTuple" version="[4.5.0]" />
+        <dependency id="System.ValueTuple" version="[4.6.2]" />
       </group>
     </dependencies>
   </metadata>

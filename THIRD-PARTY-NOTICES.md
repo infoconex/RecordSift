@@ -16,7 +16,7 @@ The RecordSift NuGet package declares the following **separately installed** NuG
 | System.Numerics.Vectors | 4.5.0 | MIT (CoreFX license link) | https://www.nuget.org/packages/System.Numerics.Vectors/4.5.0 |
 | System.Runtime.CompilerServices.Unsafe | 6.0.0 | MIT | https://www.nuget.org/packages/System.Runtime.CompilerServices.Unsafe/6.0.0 |
 | System.Threading.Tasks.Extensions | 4.5.4 | MIT (CoreFX license link) | https://www.nuget.org/packages/System.Threading.Tasks.Extensions/4.5.4 |
-| System.ValueTuple | 4.5.0 | MIT (CoreFX license link) | https://www.nuget.org/packages/System.ValueTuple/4.5.0 |
+| System.ValueTuple | 4.6.2 | MIT | https://www.nuget.org/packages/System.ValueTuple/4.6.2 |
 
 The CsvHelper package's `MS-PL OR Apache-2.0` expression describes an either/or licensing choice, **not** a requirement to comply with both simultaneously. For older Microsoft packages, their NuGet license-info links point to the MIT-licensed [.NET CoreFX license text](https://github.com/dotnet/corefx/blob/master/LICENSE.TXT). Review the license material shipped in each installed package for downstream redistribution.
 
