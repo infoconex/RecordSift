@@ -90,7 +90,7 @@ The architecture test-project split in [#91](https://github.com/infoconex/Record
 
 ## Dependencies and test isolation
 
-Use the **pinned NUnit 3.14.0 and NUnit.ConsoleRunner 3.17.0** versions in the current net48 solution; Windows CI restores, builds and executes their five test assemblies. NSubstitute is optional where genuine collaborators need isolation; avoid gratuitous mocks of plain data and validators. Later test-framework upgrades are isolated from SDK and project-format experiments.
+Use the **pinned NUnit 3.14.0 and NUnit.ConsoleRunner 3.22.0** versions in the current net48 solution; Windows CI restores, builds and executes their five test assemblies. NSubstitute is optional where genuine collaborators need isolation; avoid gratuitous mocks of plain data and validators. Later test-framework upgrades are isolated from SDK and project-format experiments.
 
 ## Test naming, metadata and targeted execution
 
