@@ -119,5 +119,53 @@ namespace RecordSift.Infrastructure.Xlsx.Tests
                 Assert.That(stream.CanRead, Is.True);
             }
         }
+
+        private sealed class CancelingStream : MemoryStream
+        {
+            private readonly System.Threading.CancellationTokenSource _cancellation;
+
+            internal CancelingStream(byte[] bytes,
+                System.Threading.CancellationTokenSource cancellation) : base(bytes, false)
+            {
+                _cancellation = cancellation;
+            }
+
+            internal int ReadCalls { get; private set; }
+
+            public override int Read(byte[] buffer, int offset, int count)
+            {
+                ReadCalls++;
+                _cancellation.Cancel();
+                return base.Read(buffer, offset, count);
+            }
+        }
+
+        [Test]
+        [Property("Verification", "Acceptance")]
+        [Property("Requirement", "FR-032")]
+        [Property("Scenario", "FR-032-SC01")]
+        public void FR_032_SC01_CancellationDuringXlsxReadReturnsWithoutMappingAndLeavesStreamOpen()
+        {
+            using (var cancellation = new System.Threading.CancellationTokenSource())
+            using (var source = new CancelingStream(Convert.FromBase64String(ValidWorkbook), cancellation))
+            {
+                var mapped = 0;
+                var importer = new XlsxImporter<Customer>(new XlsxWorksheetReaderAdapter(), values =>
+                {
+                    mapped++;
+                    return new Customer();
+                });
+                var result = importer.Import(source, 4096, Schema(), "cancel-during-read",
+                    null, null, false, cancellation.Token);
+
+                Assert.That(source.ReadCalls, Is.GreaterThan(0));
+                Assert.That(source.CanRead, Is.True);
+                Assert.That(result.Status, Is.EqualTo(ImportStatus.Canceled));
+                Assert.That(result.Summary.ProcessedCount, Is.Zero);
+                Assert.That(result.AcceptedRecords, Is.Empty);
+                Assert.That(result.Diagnostics, Is.Empty);
+                Assert.That(mapped, Is.Zero);
+            }
+        }
     }
 }
