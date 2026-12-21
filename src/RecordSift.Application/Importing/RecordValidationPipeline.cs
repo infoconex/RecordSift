@@ -128,26 +128,14 @@ namespace RecordSift.Application.Importing
                     break;
                 }
                 processedCount++;
-                var values = new Dictionary<string, string>(StringComparer.Ordinal);
-                foreach (var binding in bindings)
-                    values.Add(binding.Name, row.Fields[binding.SourceIndex]);
 
-                // A missing optional source field may have an explicit default.
-                // Never replace any bound value, even an empty or whitespace value.
-                foreach (var column in schema.Columns)
+                var values = BindValues(row, bindings, schema);
+                T record = default(T);
+                if (!ValidateFields(row, schema, values, diagnostics, failFast) ||
+                    !TryMapRecord(row, values, mapRecord, diagnostics, out record) ||
+                    !ValidateTypedRecord(row, record, rangeRules, customRules,
+                        checkDuplicate, diagnostics, failFast))
                 {
-                    if (!column.IsRequired && column.DefaultValue != null &&
-                        !values.ContainsKey(column.Name))
-                        values.Add(column.Name, column.DefaultValue);
-                }
-
-                var recordValues = new ReadOnlyDictionary<string, string>(values);
-                var requiredErrors = schema.ValidateRequiredValues(
-                    recordValues, row.Row, row.PhysicalLine);
-                if (requiredErrors.Count != 0)
-                {
-                    AppendDiagnostics(diagnostics, failFast
-                        ? (IEnumerable<ImportDiagnostic>)new[] { requiredErrors[0] } : requiredErrors, row);
                     if (failFast)
                     {
                         stopped = true;
@@ -156,129 +144,7 @@ namespace RecordSift.Application.Importing
                     continue;
                 }
 
-                var lengthErrors = schema.ValidateFieldLengths(
-                    recordValues, row.Row, row.PhysicalLine);
-                if (lengthErrors.Count != 0)
-                {
-                    AppendDiagnostics(diagnostics, failFast
-                        ? (IEnumerable<ImportDiagnostic>)new[] { lengthErrors[0] } : lengthErrors, row);
-                    if (failFast)
-                    {
-                        stopped = true;
-                        break;
-                    }
-                    continue;
-                }
-
-                var patternErrors = schema.ValidatePatterns(
-                    recordValues, row.Row, row.PhysicalLine);
-                if (patternErrors.Count != 0)
-                {
-                    AppendDiagnostics(diagnostics, failFast
-                        ? (IEnumerable<ImportDiagnostic>)new[] { patternErrors[0] } : patternErrors, row);
-                    if (failFast)
-                    {
-                        stopped = true;
-                        break;
-                    }
-                    continue;
-                }
-
-                T record;
-                try
-                {
-                    record = mapRecord(recordValues);
-                }
-                catch (FieldConversionException error)
-                {
-                    diagnostics.Add(ForRow(row, error.Field, DiagnosticCodes.ConversionFailed));
-                    if (failFast)
-                    {
-                        stopped = true;
-                        break;
-                    }
-                    continue;
-                }
-                catch (FormatException)
-                {
-                    diagnostics.Add(ForRow(row, null, DiagnosticCodes.ConversionFailed));
-                    if (failFast)
-                    {
-                        stopped = true;
-                        break;
-                    }
-                    continue;
-                }
-                catch (OverflowException)
-                {
-                    diagnostics.Add(ForRow(row, null, DiagnosticCodes.ConversionFailed));
-                    if (failFast)
-                    {
-                        stopped = true;
-                        break;
-                    }
-                    continue;
-                }
-
-                var rangeErrors = new List<ImportDiagnostic>();
-                if (rangeRules != null)
-                    foreach (var rule in rangeRules)
-                    {
-                        var error = rule.Validate(record, row.Row, row.PhysicalLine);
-                        if (error != null)
-                        {
-                            rangeErrors.Add(error);
-                            if (failFast) break;
-                        }
-                    }
-                if (rangeErrors.Count != 0)
-                {
-                    AppendDiagnostics(diagnostics, failFast
-                        ? (IEnumerable<ImportDiagnostic>)new[] { rangeErrors[0] } : rangeErrors, row);
-                    if (failFast)
-                    {
-                        stopped = true;
-                        break;
-                    }
-                    continue;
-                }
-
-                var customErrors = new List<ImportDiagnostic>();
-                if (customRules != null)
-                    foreach (var rule in customRules)
-                    {
-                        var error = rule.Validate(record, row.Row, row.PhysicalLine);
-                        if (error != null)
-                        {
-                            customErrors.Add(error);
-                            if (failFast) break;
-                        }
-                    }
-                if (customErrors.Count != 0)
-                {
-                    AppendDiagnostics(diagnostics, failFast
-                        ? (IEnumerable<ImportDiagnostic>)new[] { customErrors[0] } : customErrors, row);
-                    if (failFast)
-                    {
-                        stopped = true;
-                        break;
-                    }
-                    continue;
-                }
-
-                var duplicate = checkDuplicate == null
-                    ? null : checkDuplicate(record, row.Row, row.PhysicalLine);
-                if (duplicate != null)
-                {
-                    diagnostics.Add(WithProvenance(duplicate, row));
-                    if (failFast)
-                    {
-                        stopped = true;
-                        break;
-                    }
-                }
-                else
-                    accepted.Add(record);
+                accepted.Add(record);
             }
 
             canceled = canceled || cancellationToken.IsCancellationRequested;
@@ -290,6 +156,118 @@ namespace RecordSift.Application.Importing
                 : stopped ? ImportResult.Stopped(processedCount, diagnostics)
                 : ImportResult.Completed(processedCount, diagnostics);
             return new TypedImportResult<T>(sourceId, result, accepted, message);
+        }
+
+        private static IReadOnlyDictionary<string, string> BindValues(
+            ImportDataRow row, IReadOnlyList<SourceColumnBinding> bindings, ImportSchema schema)
+        {
+            var values = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var binding in bindings)
+                values.Add(binding.Name, row.Fields[binding.SourceIndex]);
+
+            // A missing optional source field may have an explicit default.
+            // Never replace any bound value, even an empty or whitespace value.
+            foreach (var column in schema.Columns)
+            {
+                if (!column.IsRequired && column.DefaultValue != null &&
+                    !values.ContainsKey(column.Name))
+                    values.Add(column.Name, column.DefaultValue);
+            }
+
+            return new ReadOnlyDictionary<string, string>(values);
+        }
+
+        private static bool ValidateFields(ImportDataRow row, ImportSchema schema,
+            IReadOnlyDictionary<string, string> values, List<ImportDiagnostic> diagnostics,
+            bool failFast)
+        {
+            return AcceptErrors(schema.ValidateRequiredValues(values, row.Row, row.PhysicalLine),
+                    row, diagnostics, failFast) &&
+                AcceptErrors(schema.ValidateFieldLengths(values, row.Row, row.PhysicalLine),
+                    row, diagnostics, failFast) &&
+                AcceptErrors(schema.ValidatePatterns(values, row.Row, row.PhysicalLine),
+                    row, diagnostics, failFast);
+        }
+
+        private static bool TryMapRecord<T>(ImportDataRow row,
+            IReadOnlyDictionary<string, string> values,
+            Func<IReadOnlyDictionary<string, string>, T> mapRecord,
+            List<ImportDiagnostic> diagnostics, out T record)
+        {
+            try
+            {
+                record = mapRecord(values);
+                return true;
+            }
+            catch (FieldConversionException error)
+            {
+                diagnostics.Add(ForRow(row, error.Field, DiagnosticCodes.ConversionFailed));
+            }
+            catch (FormatException)
+            {
+                diagnostics.Add(ForRow(row, null, DiagnosticCodes.ConversionFailed));
+            }
+            catch (OverflowException)
+            {
+                diagnostics.Add(ForRow(row, null, DiagnosticCodes.ConversionFailed));
+            }
+
+            record = default(T);
+            return false;
+        }
+
+        private static bool ValidateTypedRecord<T>(ImportDataRow row, T record,
+            IEnumerable<FieldRangeRule<T>> rangeRules,
+            IEnumerable<RecordValidationRule<T>> customRules,
+            Func<T, int, int?, ImportDiagnostic> checkDuplicate,
+            List<ImportDiagnostic> diagnostics, bool failFast)
+        {
+            var rangeErrors = new List<ImportDiagnostic>();
+            if (rangeRules != null)
+                foreach (var rule in rangeRules)
+                {
+                    var error = rule.Validate(record, row.Row, row.PhysicalLine);
+                    if (error != null)
+                    {
+                        rangeErrors.Add(error);
+                        if (failFast) break;
+                    }
+                }
+            if (!AcceptErrors(rangeErrors, row, diagnostics, failFast))
+                return false;
+
+            var customErrors = new List<ImportDiagnostic>();
+            if (customRules != null)
+                foreach (var rule in customRules)
+                {
+                    var error = rule.Validate(record, row.Row, row.PhysicalLine);
+                    if (error != null)
+                    {
+                        customErrors.Add(error);
+                        if (failFast) break;
+                    }
+                }
+            if (!AcceptErrors(customErrors, row, diagnostics, failFast))
+                return false;
+
+            var duplicate = checkDuplicate == null
+                ? null : checkDuplicate(record, row.Row, row.PhysicalLine);
+            if (duplicate == null)
+                return true;
+
+            diagnostics.Add(WithProvenance(duplicate, row));
+            return false;
+        }
+
+        private static bool AcceptErrors(IReadOnlyList<ImportDiagnostic> errors,
+            ImportDataRow row, List<ImportDiagnostic> diagnostics, bool failFast)
+        {
+            if (errors.Count == 0)
+                return true;
+
+            AppendDiagnostics(diagnostics, failFast
+                ? (IEnumerable<ImportDiagnostic>)new[] { errors[0] } : errors, row);
+            return false;
         }
 
         private static ImportDiagnostic ForRow(ImportDataRow row, string field, string code)

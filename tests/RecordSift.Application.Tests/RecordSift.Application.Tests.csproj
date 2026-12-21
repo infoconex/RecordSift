@@ -40,6 +40,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="BaselineAssemblyTests.cs" />
     <Compile Include="CustomRecordValidationAcceptanceTests.cs" />
+    <Compile Include="RecordValidationPipelineTests.cs" />
     <Compile Include="CsvReaderPortTests.cs" />
     <Compile Include="CsvImporterTests.cs" />
     <Compile Include="XlsxReadLimitsTests.cs" />
