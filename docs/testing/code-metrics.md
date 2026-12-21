@@ -12,7 +12,7 @@ Install Visual Studio Build Tools with .NET Framework 4.8 targeting support, Pow
 
 The script restores and rebuilds the solution, then builds a temporary metrics executable using the Roslyn assemblies included with the installed .NET SDK. It runs a self-test and parses the explicit C# Compile items in every production and test project. The temporary tool is removed after execution. Its SDK-style project is temporary and has no effect on the shipped projects.
 
-Outputs under `TestResults/code-metrics/` include JSON and Markdown summaries and the MSBuild warning log. The [metrics workflow](../../.github/workflows/code-metrics.yml) runs when measurement tooling changes or on a manual dispatch. Artifacts are retained for 14 days. The normal Windows workflow remains the source of required build, test, compatibility and analyzer checks.
+Outputs under `TestResults/code-metrics/` include JSON and Markdown summaries and the MSBuild warning log. The [metrics workflow](../../.github/workflows/code-metrics.yml) runs when production or test C# files, project files, the solution, editor configuration or measurement tooling change, and on a manual dispatch. Artifacts are retained for 14 days. The normal Windows workflow remains the source of required build, test, compatibility and analyzer checks.
 
 ## Measurement definitions
 
@@ -41,4 +41,4 @@ The run reported zero unique build warning lines and two repeated method-body to
 
 The largest production callable by the documented complexity measure was [RecordValidationPipeline.Process](https://github.com/infoconex/RecordSift/blob/021be88471d16b0ce1a502d2af3524f2914d8e31/src/RecordSift.Application/Importing/RecordValidationPipeline.cs#L93), at 56 and 201 lines. Other review candidates include [XlsxWorksheetReaderAdapter.Read](https://github.com/infoconex/RecordSift/blob/021be88471d16b0ce1a502d2af3524f2914d8e31/src/RecordSift.Infrastructure.Xlsx/XlsxWorksheetReaderAdapter.cs#L32), at 31 and 100 lines, and [XlsxWorksheetReaderAdapter.CheckPackage](https://github.com/infoconex/RecordSift/blob/021be88471d16b0ce1a502d2af3524f2914d8e31/src/RecordSift.Infrastructure.Xlsx/XlsxWorksheetReaderAdapter.cs#L142), at 14 and 61 lines. Review behavior and security boundaries before refactoring.
 
-Compare like parser versions and build configurations when evaluating changes. The workflow runs on tooling changes and manual dispatch, so ordinary source-only PRs do not automatically refresh this baseline.
+Compare like parser versions and build configurations when evaluating changes. The recorded snapshot remains fixed for comparison. The workflow measures relevant source and project changes and supports manual dispatch. It reports informational results without enforcing thresholds.
