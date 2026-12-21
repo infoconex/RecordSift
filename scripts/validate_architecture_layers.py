@@ -56,6 +56,46 @@ TEST_PROJECT_REFERENCES = {
     ],
 }
 
+CORE_TEST_ASSEMBLY_HINTS = {
+    "nunit.framework": r"..\..\packages\NUnit.5.0.0\lib\net462\nunit.framework.dll",
+    "nunit.framework.legacy": r"..\..\packages\NUnit.5.0.0\lib\net462\nunit.framework.legacy.dll",
+    "System.Runtime.CompilerServices.Unsafe": r"..\..\packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll",
+    "System.Threading.Tasks.Extensions": r"..\..\packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll",
+}
+
+
+CORE_TEST_IMPORTS = {
+    r"$(MSBuildToolsPath)\Microsoft.CSharp.targets",
+    r"..\..\packages\NUnit.5.0.0\build\NUnit.props",
+    r"..\..\packages\System.ValueTuple.4.6.2\build\net471\System.ValueTuple.targets",
+}
+
+
+def verify_core_test_assembly_references(root, project_name):
+    """Permit only framework references and the pinned NUnit runtime assemblies."""
+    errors = []
+    for reference in items(root, "Reference"):
+        identity = reference.attrib.get("Include", "").split(",", 1)[0]
+        hints = [item.text for item in items(reference, "HintPath")]
+        if identity in {"System", "System.Core"}:
+            if hints:
+                errors.append(f"{project_name}: unexpected HintPath for {identity}")
+        elif identity in CORE_TEST_ASSEMBLY_HINTS:
+            if hints != [CORE_TEST_ASSEMBLY_HINTS[identity]]:
+                errors.append(f"{project_name}: unexpected NUnit support path for {identity}")
+        else:
+            errors.append(f"{project_name}: forbidden test assembly reference {identity}")
+    for item in items(root, "Import"):
+        target = item.attrib.get("Project", "")
+        if target not in CORE_TEST_IMPORTS:
+            errors.append(f"{project_name}: forbidden test build import {target}")
+    for tag in ("PackageReference", "PackageDownload", "Analyzer", "UsingTask", "COMReference",
+                "COMFileReference", "ReferencePath"):
+        if items(root, tag):
+            errors.append(f"{project_name}: forbidden test dependency metadata {tag}")
+    return errors
+
+
 def verify_test_dependency_graph(graph):
     return [f"{name}: test dependencies {sorted(graph.get(name, []))} "
             f"must be {sorted(expected)}"
@@ -378,11 +418,7 @@ def verify_layout():
             ):
                 errors.append(f"{source.relative_to(ROOT)}: forbidden Application test import")
         if project_name not in ("RecordSift.Infrastructure.Csv.Tests", "RecordSift.Infrastructure.Reporting.Tests", "RecordSift.Infrastructure.Xlsx.Tests"):
-            allowed = {"System", "System.Core", "nunit.framework"}
-            for item in items(root, "Reference"):
-                assembly = item.attrib.get("Include", "").split(",", 1)[0]
-                if assembly not in allowed:
-                    errors.append(f"{project_name}: forbidden test assembly reference {assembly}")
+            errors.extend(verify_core_test_assembly_references(root, project_name))
     errors.extend(verify_test_dependency_graph(test_graph))
     if (ROOT / "tests" / "RecordSift.Tests").exists():
         errors.append("Legacy mixed Domain/Application test project must not exist")
@@ -442,6 +478,22 @@ def self_test():
     mixed["CsvRecordReaderAdapter.cs"] = focused["CsvRecordReaderAdapter.cs"].replace(
         " { }", " { } internal sealed class CharacterLimitedTextReader { }")
     assert verify_adapter_source_ownership(mixed), "Multiple classes in adapter accepted"
+    approved_reference = ET.fromstring(
+        '<Project><ItemGroup><Reference Include="nunit.framework">'
+        '<HintPath>' + CORE_TEST_ASSEMBLY_HINTS["nunit.framework"] + '</HintPath>'
+        '</Reference></ItemGroup></Project>')
+    assert not verify_core_test_assembly_references(approved_reference, "Test"), \
+        "Approved NUnit test reference rejected"
+    for markup in (
+        '<Reference Include="CsvHelper" />',
+        '<Import Project="packages/Vendor/build.targets" />',
+        '<PackageReference Include="Vendor" Version="1.0.0" />',
+        '<Reference Include="System"><HintPath>vendor.dll</HintPath></Reference>',
+        '<Reference Include="nunit.framework"><HintPath>vendor.dll</HintPath></Reference>',
+    ):
+        invalid = ET.fromstring("<Project><ItemGroup>" + markup + "</ItemGroup></Project>")
+        assert verify_core_test_assembly_references(invalid, "Test"), \
+            "Unapproved test assembly reference accepted"
     legal_tests = {name: list(refs) for name, refs in TEST_PROJECT_REFERENCES.items()}
     assert verify_test_dependency_graph(legal_tests) == [], "Valid test graph rejected"
     broken_tests = {**legal_tests, "RecordSift.Domain.Tests": [
