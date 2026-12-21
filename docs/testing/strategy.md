@@ -90,11 +90,11 @@ The architecture test-project split in [#91](https://github.com/infoconex/Record
 
 ## Dependencies and test isolation
 
-Use the **pinned NUnit 3.14.0 and NUnit.ConsoleRunner 3.22.0** versions in the current net48 solution; Windows CI restores, builds and executes their five test assemblies. NSubstitute is optional where genuine collaborators need isolation; avoid gratuitous mocks of plain data and validators. Later test-framework upgrades are isolated from SDK and project-format experiments.
+Use the **pinned NUnit 5.0.0 and NUnit.ConsoleRunner 3.22.0** versions in the current net48 solution; Windows CI restores, builds and executes their five test assemblies. NSubstitute is optional where genuine collaborators need isolation; avoid gratuitous mocks of plain data and validators. The NUnit 5 migration preserves the .NET Framework 4.8 and C# 7.3 targets. Review its changed asynchronous assertion behavior, delegate types and platform identifiers before future upgrades. Framework and console versions are verified together in Windows CI. Keep test-framework changes isolated from SDK and project-format experiments.
 
 ## Test naming, metadata and targeted execution
 
-Test **level**, **verification purpose**, and **traceability** are independent dimensions. Use NUnit 3's existing metadata; no additional test framework is required.
+Test **level**, **verification purpose**, and **traceability** are independent dimensions. Use NUnit's existing metadata; no additional test framework is required.
 
 - Every concrete NUnit `[TestFixture]` declares exactly one **primary level** at the class level: `[Category("Unit")]`, `[Category("Component")]`, or `[Category("Integration")]`. Use `EndToEnd` only after explicitly extending this policy and introducing a genuinely end-to-end suite. The abstract shared reader-port contract fixture has no category; its concrete Infrastructure implementation declares `Component`.
 - `[Property("Verification", "Acceptance")]` indicates a test asserts behavior from a documented acceptance scenario; it is **not** another test level. Other documented purposes may include `Contract`, `Regression`, and `Characterization`. Do not assume all tests supporting a requirement are acceptance tests.
