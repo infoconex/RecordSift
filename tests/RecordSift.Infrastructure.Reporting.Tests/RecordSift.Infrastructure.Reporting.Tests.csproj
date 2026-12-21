@@ -42,6 +42,7 @@
     </None>
     <Compile Include="CsvReadableReportIntegrationTests.cs" />
     <Compile Include="ReadableReportAcceptanceTests.cs" />
+    <Compile Include="ReadableReportStatusTests.cs" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
