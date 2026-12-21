@@ -41,6 +41,7 @@
     <Compile Include="CsvAdapterContractConformanceTests.cs" />
     <Compile Include="CsvHeaderPolicyTests.cs" />
     <Compile Include="CsvImporterIntegrationTests.cs" />
+    <Compile Include="CsvCancellationTests.cs" />
     <Compile Include="PublicCsvApiAcceptanceTests.cs" />
     <Compile Include="CsvPropertyMappingIntegrationTests.cs" />
     <Compile Include="CsvPrimitiveConversionIntegrationTests.cs" />
