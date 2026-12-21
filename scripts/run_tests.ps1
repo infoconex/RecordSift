@@ -12,7 +12,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$runner = Join-Path $root 'packages\NUnit.ConsoleRunner.3.17.0\tools\nunit3-console.exe'
+$runner = Join-Path $root 'packages\NUnit.ConsoleRunner.3.22.0\tools\nunit3-console.exe'
 $assemblies = @(
     'tests\RecordSift.Domain.Tests\bin\Release\RecordSift.Domain.Tests.dll',
     'tests\RecordSift.Application.Tests\bin\Release\RecordSift.Application.Tests.dll',

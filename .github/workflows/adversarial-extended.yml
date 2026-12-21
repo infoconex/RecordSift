@@ -52,7 +52,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path TestResults | Out-Null
-          $runner = (Resolve-Path 'packages\NUnit.ConsoleRunner.3.17.0\tools\nunit3-console.exe').Path
+          $runner = (Resolve-Path 'packages\NUnit.ConsoleRunner.3.22.0\tools\nunit3-console.exe').Path
           $assembly = (Resolve-Path 'tests\RecordSift.Infrastructure.Csv.Tests\bin\Release\RecordSift.Infrastructure.Csv.Tests.dll').Path
           $xml = 'TestResults/extended-adversarial.xml'
           $args = @($assembly, '--inprocess', '"--where=cat == ExtendedAdversarial"', '--noheader', "--result=$xml;format=nunit3")

@@ -15,7 +15,7 @@ if ($PerProcessTimeoutSeconds -lt 15 -or $PerProcessTimeoutSeconds -gt 180) {
     throw 'Process timeout must be between 15 and 180 seconds.'
 }
 
-$runner = (Resolve-Path 'packages\NUnit.ConsoleRunner.3.17.0\tools\nunit3-console.exe').Path
+$runner = (Resolve-Path 'packages\NUnit.ConsoleRunner.3.22.0\tools\nunit3-console.exe').Path
 $assemblies = @(
     'tests\RecordSift.Infrastructure.Csv.Tests\bin\Release\RecordSift.Infrastructure.Csv.Tests.dll',
     'tests\RecordSift.Infrastructure.Xlsx.Tests\bin\Release\RecordSift.Infrastructure.Xlsx.Tests.dll'

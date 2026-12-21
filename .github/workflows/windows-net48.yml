@@ -83,7 +83,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path TestResults | Out-Null
-          $runner = 'packages\NUnit.ConsoleRunner.3.17.0\tools\nunit3-console.exe'
+          $runner = 'packages\NUnit.ConsoleRunner.3.22.0\tools\nunit3-console.exe'
           if (-not (Test-Path $runner)) { throw "NUnit runner is missing: $runner" }
           $assemblies = @{
             domain = 'tests\RecordSift.Domain.Tests\bin\Release\RecordSift.Domain.Tests.dll'
@@ -210,7 +210,7 @@ jobs:
             throw "Office/COM automation dependency detected in production source or project metadata."
           }
           $reader = 'tests\RecordSift.Infrastructure.Xlsx.Tests\bin\Release\RecordSift.Infrastructure.Xlsx.Tests.dll'
-          $runner = 'packages\NUnit.ConsoleRunner.3.17.0\tools\nunit3-console.exe'
+          $runner = 'packages\NUnit.ConsoleRunner.3.22.0\tools\nunit3-console.exe'
           & $runner $reader "--where=Requirement == 'NFR-003'" "--result=TestResults/nunit-office-free.xml;format=nunit3" --noheader
           if ($LASTEXITCODE -ne 0) { throw "NFR-003 Office-free acceptance failed: $LASTEXITCODE" }
           [xml]$result = Get-Content TestResults/nunit-office-free.xml
@@ -224,7 +224,7 @@ jobs:
           # Dependencies have already been restored and the assemblies built.
           # --inprocess ensures tests execute inside the firewall-blocked runner,
           # rather than in an unrestricted nunit-agent process.
-          $runner = (Resolve-Path 'packages\NUnit.ConsoleRunner.3.17.0\tools\nunit3-console.exe').Path
+          $runner = (Resolve-Path 'packages\NUnit.ConsoleRunner.3.22.0\tools\nunit3-console.exe').Path
           $profiles = Get-NetFirewallProfile -ErrorAction Stop
           if (-not ($profiles | Where-Object { $_.Enabled })) {
             throw 'No enabled Windows Firewall profile; cannot claim offline evidence.'
@@ -251,7 +251,7 @@ jobs:
       - name: Verify combined NUnit category and scenario property filtering
         shell: pwsh
         run: |
-          $runner = 'packages\NUnit.ConsoleRunner.3.17.0\tools\nunit3-console.exe'
+          $runner = 'packages\NUnit.ConsoleRunner.3.22.0\tools\nunit3-console.exe'
           $adapter = 'tests\RecordSift.Infrastructure.Csv.Tests\bin\Release\RecordSift.Infrastructure.Csv.Tests.dll'
           $selection = "cat == Integration && Verification == Acceptance && Requirement == 'FR-017' && Scenario == 'FR-017-SC01'"
           & $runner $adapter "--where=$selection" "--result=TestResults/nunit-filter-smoke.xml;format=nunit3" --noheader
@@ -297,7 +297,7 @@ jobs:
           [xml]$config = Get-Content tests/RecordSift.Domain.Tests/packages.config -Raw
           $packages = @($config.packages.package)
           if ($packages.Count -ne 2) { throw "Unexpected test package count: $($packages.Count)" }
-          $expected = @{ NUnit = '3.14.0'; 'NUnit.ConsoleRunner' = '3.17.0' }
+          $expected = @{ NUnit = '3.14.0'; 'NUnit.ConsoleRunner' = '3.22.0' }
           foreach ($package in $packages) {
             $id = [string]$package.id
             if (-not $expected.ContainsKey($id) -or $expected[$id] -ne [string]$package.version) {
