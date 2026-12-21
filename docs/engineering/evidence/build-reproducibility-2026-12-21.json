@@ -1,0 +1,942 @@
+{
+  "sourceCommit": "4a7a345870950805c84def82f14cf9e260feca60",
+  "environmentA": {
+    "sourceCommit": "4a7a345870950805c84def82f14cf9e260feca60",
+    "checkoutPath": "D:\\a\\RecordSift\\RecordSift\\experiment\\a",
+    "runnerOS": "Windows",
+    "runnerArchitecture": "X64",
+    "imageOS": "win22",
+    "imageVersion": "20261213.394.1",
+    "windowsVersion": "10.0.20348",
+    "msbuildPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\MSBuild.exe",
+    "msbuildVersion": "17.14.60.43110",
+    "compilerPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\Roslyn\\csc.exe",
+    "compilerVersion": "4.14.0-3.26424.7 (a528c90a)",
+    "nugetPath": "C:\\ProgramData\\Chocolatey\\bin\\nuget.exe",
+    "nugetVersion": "NuGet Version: 8.0.1.101",
+    "targetingPackPath": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+    "targetingPackFiles": [
+      {
+        "sha256": "E7F1F8A36F6DD41334A22A156F2822DCE0E6B66186A35C643C8DFD784F7C018A",
+        "file": "RedistList\\FrameworkList.xml"
+      },
+      {
+        "sha256": "6B35530467B914B0B195146CA1D1485DDD219AFAAD6461103F16F54E952F75A9",
+        "file": "mscorlib.dll"
+      },
+      {
+        "sha256": "2FE343569F794F2CA92EE14A41875571A9F21BF92637B8F8EE86306534209CCA",
+        "file": "System.dll"
+      },
+      {
+        "sha256": "94A1FC97EB0D36F13ACD209BB7207DA504C8BE10CAF7E5096B2C46E671DC6FE2",
+        "file": "System.Core.dll"
+      }
+    ],
+    "configuration": "Release|Any CPU",
+    "buildCommand": "msbuild RecordSift.sln /m /t:Rebuild /p:Configuration=Release /p:Platform=Any CPU",
+    "assemblyMetadata": [
+      {
+        "productVersion": "0.1.0.0",
+        "fileVersion": "0.1.0.0",
+        "name": "RecordSift.Domain",
+        "identity": "RecordSift.Domain, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null"
+      },
+      {
+        "productVersion": "0.1.0.0",
+        "fileVersion": "0.1.0.0",
+        "name": "RecordSift.Application",
+        "identity": "RecordSift.Application, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null"
+      },
+      {
+        "productVersion": "0.1.0.0",
+        "fileVersion": "0.1.0.0",
+        "name": "RecordSift.Infrastructure.Csv",
+        "identity": "RecordSift.Infrastructure.Csv, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null"
+      },
+      {
+        "productVersion": "0.1.0.0",
+        "fileVersion": "0.1.0.0",
+        "name": "RecordSift.Infrastructure.Reporting",
+        "identity": "RecordSift.Infrastructure.Reporting, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null"
+      },
+      {
+        "productVersion": "0.1.0.0",
+        "fileVersion": "0.1.0.0",
+        "name": "RecordSift.Infrastructure.Xlsx",
+        "identity": "RecordSift.Infrastructure.Xlsx, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null"
+      }
+    ],
+    "projectSettings": [
+      {
+        "project": "RecordSift.Domain",
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        }
+      },
+      {
+        "project": "RecordSift.Application",
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        }
+      },
+      {
+        "project": "RecordSift.Infrastructure.Csv",
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        }
+      },
+      {
+        "project": "RecordSift.Infrastructure.Reporting",
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        }
+      },
+      {
+        "project": "RecordSift.Infrastructure.Xlsx",
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        }
+      }
+    ],
+    "observedCompilerTaskParameters": [
+      "Task Parameter:DebugType=pdbonly (TaskId:131)",
+      "Task Parameter:DebugType=pdbonly (TaskId:151)",
+      "Task Parameter:DebugType=pdbonly (TaskId:164)",
+      "Task Parameter:DebugType=pdbonly (TaskId:230)",
+      "Task Parameter:DebugType=pdbonly (TaskId:250)",
+      "Task Parameter:DebugType=pdbonly (TaskId:306)",
+      "Task Parameter:DebugType=pdbonly (TaskId:35)",
+      "Task Parameter:DebugType=pdbonly (TaskId:57)",
+      "Task Parameter:DebugType=pdbonly (TaskId:68)",
+      "Task Parameter:DebugType=pdbonly (TaskId:81)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:131)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:151)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:164)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:230)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:250)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:306)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:35)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:57)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:68)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:81)",
+      "Task Parameter:LangVersion=7.3 (TaskId:131)",
+      "Task Parameter:LangVersion=7.3 (TaskId:151)",
+      "Task Parameter:LangVersion=7.3 (TaskId:164)",
+      "Task Parameter:LangVersion=7.3 (TaskId:230)",
+      "Task Parameter:LangVersion=7.3 (TaskId:250)",
+      "Task Parameter:LangVersion=7.3 (TaskId:306)",
+      "Task Parameter:LangVersion=7.3 (TaskId:35)",
+      "Task Parameter:LangVersion=7.3 (TaskId:57)",
+      "Task Parameter:LangVersion=7.3 (TaskId:68)",
+      "Task Parameter:LangVersion=7.3 (TaskId:81)",
+      "Task Parameter:Optimize=True (TaskId:131)",
+      "Task Parameter:Optimize=True (TaskId:151)",
+      "Task Parameter:Optimize=True (TaskId:164)",
+      "Task Parameter:Optimize=True (TaskId:230)",
+      "Task Parameter:Optimize=True (TaskId:250)",
+      "Task Parameter:Optimize=True (TaskId:306)",
+      "Task Parameter:Optimize=True (TaskId:35)",
+      "Task Parameter:Optimize=True (TaskId:57)",
+      "Task Parameter:Optimize=True (TaskId:68)",
+      "Task Parameter:Optimize=True (TaskId:81)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:131)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:151)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:164)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:230)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:250)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:306)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:35)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:57)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:68)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:81)"
+    ],
+    "restoredPackages": [
+      {
+        "id": "CsvHelper",
+        "version": "33.1.0",
+        "nuspecSha256": null,
+        "archiveSha256": "A447D7E28EB7C6EA48EEEBB07BAA9AD393A77B4A49ED46F3CC9A8B8784A18EEF"
+      },
+      {
+        "id": "ExcelDataReader",
+        "version": "3.9.0",
+        "nuspecSha256": null,
+        "archiveSha256": "A59DF6B86A01CF67E45A6680F288A6CCC91B5A473232F76F00CB5104DAA1543B"
+      },
+      {
+        "id": "Microsoft.Bcl.AsyncInterfaces",
+        "version": "8.0.0",
+        "nuspecSha256": null,
+        "archiveSha256": "F5A5A68B03092AB2ABF68843D4A4AEA25DFBCBE8DD0F13C625CB779B6FC1927C"
+      },
+      {
+        "id": "Microsoft.Bcl.HashCode",
+        "version": "1.1.1",
+        "nuspecSha256": null,
+        "archiveSha256": "80FE99844B238DB9B0E9AE3BEEC9BB52E3AF185153C5961F444DA42B12BC8E77"
+      },
+      {
+        "id": "Microsoft.CSharp",
+        "version": "4.7.0",
+        "nuspecSha256": null,
+        "archiveSha256": "127927BF646C145EBC9443DDADFE4CF81A55D641E82D3551029294C2E93FA63D"
+      },
+      {
+        "id": "NUnit",
+        "version": "5.0.0",
+        "nuspecSha256": null,
+        "archiveSha256": "3CE258AA450162D55559F60335525238F03AE40B6775F605C285BA834FC28EC3"
+      },
+      {
+        "id": "NUnit.ConsoleRunner",
+        "version": "3.22.0",
+        "nuspecSha256": null,
+        "archiveSha256": "65188AB35FC4276CBA2D38EC1399B088B48F7A4827D575D4D0AAA9428E9C08AB"
+      },
+      {
+        "id": "System.Buffers",
+        "version": "4.6.1",
+        "nuspecSha256": null,
+        "archiveSha256": "B00451E91D016FBEC091AD1E361F3A7015E1D91D4047F7E48A74455B2A673D79"
+      },
+      {
+        "id": "System.Memory",
+        "version": "4.6.3",
+        "nuspecSha256": null,
+        "archiveSha256": "26078AEB758C9AE985E8BF851F973026061DA6A5EB4837204D0C2D2204C72955"
+      },
+      {
+        "id": "System.Numerics.Vectors",
+        "version": "4.6.1",
+        "nuspecSha256": null,
+        "archiveSha256": "2BC500A86DCB02F2032D6D877F9E2D6E9E4A79080E57239B4198679D4031F2C7"
+      },
+      {
+        "id": "System.Runtime.CompilerServices.Unsafe",
+        "version": "6.1.2",
+        "nuspecSha256": null,
+        "archiveSha256": "5F6A7F53AF3465F92BEB6DA873EBE0E496206C313313B98BADEE4355A6B25937"
+      },
+      {
+        "id": "System.Threading.Tasks.Extensions",
+        "version": "4.5.4",
+        "nuspecSha256": null,
+        "archiveSha256": "A304A963CC0796C5179F9C6B7D8022BBCE3B2FA7C029EB6196F631F7B462D678"
+      },
+      {
+        "id": "System.Threading.Tasks.Extensions",
+        "version": "4.6.3",
+        "nuspecSha256": null,
+        "archiveSha256": "1ABC92C7517A021EAD7E79D0B7F3C70BE75BCE0FAC7CFE3B38E157D32245FF1A"
+      },
+      {
+        "id": "System.ValueTuple",
+        "version": "4.5.0",
+        "nuspecSha256": null,
+        "archiveSha256": "9E21FA9767D4E76BC0CEE065C1D40CC34384A114BFEC4D70E6C981168A926802"
+      },
+      {
+        "id": "System.ValueTuple",
+        "version": "4.6.2",
+        "nuspecSha256": null,
+        "archiveSha256": "76FD0E366A2B90655FD15D557B0B79504197748358CB578FE3193F6D97BDD9AA"
+      }
+    ]
+  },
+  "environmentB": {
+    "sourceCommit": "4a7a345870950805c84def82f14cf9e260feca60",
+    "checkoutPath": "D:\\a\\RecordSift\\RecordSift\\experiment\\nested\\b",
+    "runnerOS": "Windows",
+    "runnerArchitecture": "X64",
+    "imageOS": "win22",
+    "imageVersion": "20261213.394.1",
+    "windowsVersion": "10.0.20348",
+    "msbuildPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\MSBuild.exe",
+    "msbuildVersion": "17.14.60.43110",
+    "compilerPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin\\Roslyn\\csc.exe",
+    "compilerVersion": "4.14.0-3.26424.7 (a528c90a)",
+    "nugetPath": "C:\\ProgramData\\Chocolatey\\bin\\nuget.exe",
+    "nugetVersion": "NuGet Version: 8.0.1.101",
+    "targetingPackPath": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+    "targetingPackFiles": [
+      {
+        "sha256": "E7F1F8A36F6DD41334A22A156F2822DCE0E6B66186A35C643C8DFD784F7C018A",
+        "file": "RedistList\\FrameworkList.xml"
+      },
+      {
+        "sha256": "6B35530467B914B0B195146CA1D1485DDD219AFAAD6461103F16F54E952F75A9",
+        "file": "mscorlib.dll"
+      },
+      {
+        "sha256": "2FE343569F794F2CA92EE14A41875571A9F21BF92637B8F8EE86306534209CCA",
+        "file": "System.dll"
+      },
+      {
+        "sha256": "94A1FC97EB0D36F13ACD209BB7207DA504C8BE10CAF7E5096B2C46E671DC6FE2",
+        "file": "System.Core.dll"
+      }
+    ],
+    "configuration": "Release|Any CPU",
+    "buildCommand": "msbuild RecordSift.sln /m /t:Rebuild /p:Configuration=Release /p:Platform=Any CPU",
+    "assemblyMetadata": [
+      {
+        "fileVersion": "0.1.0.0",
+        "identity": "RecordSift.Domain, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "productVersion": "0.1.0.0",
+        "name": "RecordSift.Domain"
+      },
+      {
+        "fileVersion": "0.1.0.0",
+        "identity": "RecordSift.Application, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "productVersion": "0.1.0.0",
+        "name": "RecordSift.Application"
+      },
+      {
+        "fileVersion": "0.1.0.0",
+        "identity": "RecordSift.Infrastructure.Csv, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "productVersion": "0.1.0.0",
+        "name": "RecordSift.Infrastructure.Csv"
+      },
+      {
+        "fileVersion": "0.1.0.0",
+        "identity": "RecordSift.Infrastructure.Reporting, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "productVersion": "0.1.0.0",
+        "name": "RecordSift.Infrastructure.Reporting"
+      },
+      {
+        "fileVersion": "0.1.0.0",
+        "identity": "RecordSift.Infrastructure.Xlsx, Version=0.1.0.0, Culture=neutral, PublicKeyToken=null",
+        "productVersion": "0.1.0.0",
+        "name": "RecordSift.Infrastructure.Xlsx"
+      }
+    ],
+    "projectSettings": [
+      {
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        },
+        "project": "RecordSift.Domain"
+      },
+      {
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        },
+        "project": "RecordSift.Application"
+      },
+      {
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        },
+        "project": "RecordSift.Infrastructure.Csv"
+      },
+      {
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        },
+        "project": "RecordSift.Infrastructure.Reporting"
+      },
+      {
+        "properties": {
+          "Deterministic": "",
+          "PathMap": "",
+          "DebugType": "pdbonly",
+          "DebugSymbols": "",
+          "Optimize": "true",
+          "LangVersion": "7.3",
+          "DefineConstants": "TRACE",
+          "TargetFrameworkVersion": "v4.8",
+          "TargetFrameworkRootPath": "",
+          "FrameworkPathOverride": "C:\\Program Files (x86)\\Reference Assemblies\\Microsoft\\Framework\\.NETFramework\\v4.8",
+          "MSBuildToolsPath": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\MSBuild\\Current\\Bin",
+          "MSBuildVersion": "17.14.60",
+          "MSBuildRuntimeType": "Full",
+          "CscToolPath": "",
+          "CscToolExe": "",
+          "UseSharedCompilation": "",
+          "ContinuousIntegrationBuild": ""
+        },
+        "project": "RecordSift.Infrastructure.Xlsx"
+      }
+    ],
+    "observedCompilerTaskParameters": [
+      "Task Parameter:DebugType=pdbonly (TaskId:129)",
+      "Task Parameter:DebugType=pdbonly (TaskId:131)",
+      "Task Parameter:DebugType=pdbonly (TaskId:135)",
+      "Task Parameter:DebugType=pdbonly (TaskId:164)",
+      "Task Parameter:DebugType=pdbonly (TaskId:250)",
+      "Task Parameter:DebugType=pdbonly (TaskId:306)",
+      "Task Parameter:DebugType=pdbonly (TaskId:47)",
+      "Task Parameter:DebugType=pdbonly (TaskId:57)",
+      "Task Parameter:DebugType=pdbonly (TaskId:60)",
+      "Task Parameter:DebugType=pdbonly (TaskId:75)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:129)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:131)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:135)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:164)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:250)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:306)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:47)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:57)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:60)",
+      "Task Parameter:DefineConstants=TRACE (TaskId:75)",
+      "Task Parameter:LangVersion=7.3 (TaskId:129)",
+      "Task Parameter:LangVersion=7.3 (TaskId:131)",
+      "Task Parameter:LangVersion=7.3 (TaskId:135)",
+      "Task Parameter:LangVersion=7.3 (TaskId:164)",
+      "Task Parameter:LangVersion=7.3 (TaskId:250)",
+      "Task Parameter:LangVersion=7.3 (TaskId:306)",
+      "Task Parameter:LangVersion=7.3 (TaskId:47)",
+      "Task Parameter:LangVersion=7.3 (TaskId:57)",
+      "Task Parameter:LangVersion=7.3 (TaskId:60)",
+      "Task Parameter:LangVersion=7.3 (TaskId:75)",
+      "Task Parameter:Optimize=True (TaskId:129)",
+      "Task Parameter:Optimize=True (TaskId:131)",
+      "Task Parameter:Optimize=True (TaskId:135)",
+      "Task Parameter:Optimize=True (TaskId:164)",
+      "Task Parameter:Optimize=True (TaskId:250)",
+      "Task Parameter:Optimize=True (TaskId:306)",
+      "Task Parameter:Optimize=True (TaskId:47)",
+      "Task Parameter:Optimize=True (TaskId:57)",
+      "Task Parameter:Optimize=True (TaskId:60)",
+      "Task Parameter:Optimize=True (TaskId:75)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:129)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:131)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:135)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:164)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:250)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:306)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:47)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:57)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:60)",
+      "Task Parameter:UseSharedCompilation=True (TaskId:75)"
+    ],
+    "restoredPackages": [
+      {
+        "nuspecSha256": null,
+        "version": "33.1.0",
+        "id": "CsvHelper",
+        "archiveSha256": "A447D7E28EB7C6EA48EEEBB07BAA9AD393A77B4A49ED46F3CC9A8B8784A18EEF"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "3.9.0",
+        "id": "ExcelDataReader",
+        "archiveSha256": "A59DF6B86A01CF67E45A6680F288A6CCC91B5A473232F76F00CB5104DAA1543B"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "8.0.0",
+        "id": "Microsoft.Bcl.AsyncInterfaces",
+        "archiveSha256": "F5A5A68B03092AB2ABF68843D4A4AEA25DFBCBE8DD0F13C625CB779B6FC1927C"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "1.1.1",
+        "id": "Microsoft.Bcl.HashCode",
+        "archiveSha256": "80FE99844B238DB9B0E9AE3BEEC9BB52E3AF185153C5961F444DA42B12BC8E77"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "4.7.0",
+        "id": "Microsoft.CSharp",
+        "archiveSha256": "127927BF646C145EBC9443DDADFE4CF81A55D641E82D3551029294C2E93FA63D"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "5.0.0",
+        "id": "NUnit",
+        "archiveSha256": "3CE258AA450162D55559F60335525238F03AE40B6775F605C285BA834FC28EC3"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "3.22.0",
+        "id": "NUnit.ConsoleRunner",
+        "archiveSha256": "65188AB35FC4276CBA2D38EC1399B088B48F7A4827D575D4D0AAA9428E9C08AB"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "4.6.1",
+        "id": "System.Buffers",
+        "archiveSha256": "B00451E91D016FBEC091AD1E361F3A7015E1D91D4047F7E48A74455B2A673D79"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "4.6.3",
+        "id": "System.Memory",
+        "archiveSha256": "26078AEB758C9AE985E8BF851F973026061DA6A5EB4837204D0C2D2204C72955"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "4.6.1",
+        "id": "System.Numerics.Vectors",
+        "archiveSha256": "2BC500A86DCB02F2032D6D877F9E2D6E9E4A79080E57239B4198679D4031F2C7"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "6.1.2",
+        "id": "System.Runtime.CompilerServices.Unsafe",
+        "archiveSha256": "5F6A7F53AF3465F92BEB6DA873EBE0E496206C313313B98BADEE4355A6B25937"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "4.5.4",
+        "id": "System.Threading.Tasks.Extensions",
+        "archiveSha256": "A304A963CC0796C5179F9C6B7D8022BBCE3B2FA7C029EB6196F631F7B462D678"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "4.6.3",
+        "id": "System.Threading.Tasks.Extensions",
+        "archiveSha256": "1ABC92C7517A021EAD7E79D0B7F3C70BE75BCE0FAC7CFE3B38E157D32245FF1A"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "4.5.0",
+        "id": "System.ValueTuple",
+        "archiveSha256": "9E21FA9767D4E76BC0CEE065C1D40CC34384A114BFEC4D70E6C981168A926802"
+      },
+      {
+        "nuspecSha256": null,
+        "version": "4.6.2",
+        "id": "System.ValueTuple",
+        "archiveSha256": "76FD0E366A2B90655FD15D557B0B79504197748358CB578FE3193F6D97BDD9AA"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "name": "RecordSift.0.1.0-rc.1.nupkg",
+      "sha256A": "1e78facd02caa2b1de8c558a6a1de9ed17d38c16162f43370fce0aa70bb5c84d",
+      "sha256B": "b0830a5d67f7d3cd8aea3d4d83caec6c95fd38e15fd572f7c729dab1a62ae58c",
+      "status": "different",
+      "firstDifferentOffset": 10
+    },
+    {
+      "name": "RecordSift.Application.dll",
+      "sha256A": "83596bd5615a4333b009af499efe147e3fc0857fab80672a1c9feb192c090096",
+      "sha256B": "10782aa3ebbdb7bdcf79450733a58e26cf12dada2124446a3ebb3f1145909cea",
+      "status": "different",
+      "firstDifferentOffset": 136,
+      "checkoutPathPresentA": true,
+      "peA": {
+        "coffTimestamp": 1797895193,
+        "codeView": [
+          {
+            "guid": "12a7c16d-05e9-41b7-a5a7-2bbc8984d3fb",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\a\\src\\RecordSift.Application\\obj\\Release\\RecordSift.Application.pdb"
+          }
+        ],
+        "mvid": "a274638a-9ad0-4efc-a8c5-2d031bdf5487"
+      },
+      "checkoutPathPresentB": true,
+      "peB": {
+        "coffTimestamp": 1797895186,
+        "codeView": [
+          {
+            "guid": "9c6f2e70-fb64-4cc8-96bc-d6129e79e663",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\nested\\b\\src\\RecordSift.Application\\obj\\Release\\RecordSift.Application.pdb"
+          }
+        ],
+        "mvid": "9ff5d667-da7b-4262-accd-b152b612e6eb"
+      }
+    },
+    {
+      "name": "RecordSift.Application.pdb",
+      "sha256A": "b8dcbdd648d486331a496dca01b6703a1f37829a1d82f9062179dac799dc6d74",
+      "sha256B": "06628613662cabd0eb9f681e2f7afc7a7d1d5190dc06a55671ed431c43f6dec8",
+      "status": "different",
+      "firstDifferentOffset": 44,
+      "checkoutPathPresentA": true,
+      "checkoutPathPresentB": true
+    },
+    {
+      "name": "RecordSift.Application.xml",
+      "sha256A": "74d853446770c32cafa900927a145aa8a31df0ac62b12630422fd8ce62b6d31c",
+      "sha256B": "74d853446770c32cafa900927a145aa8a31df0ac62b12630422fd8ce62b6d31c",
+      "status": "identical"
+    },
+    {
+      "name": "RecordSift.Domain.dll",
+      "sha256A": "9a1245600e3fc644edf35130ca17bf3ae5eea9a3b19b4e3013c05a32980a24a0",
+      "sha256B": "812cc34fb0046e66b76396df0eca2e12e4f7797a2c1841a78b7c157b3d4315e5",
+      "status": "different",
+      "firstDifferentOffset": 136,
+      "checkoutPathPresentA": true,
+      "peA": {
+        "coffTimestamp": 1797895193,
+        "codeView": [
+          {
+            "guid": "86e6f118-53a6-43ae-b56c-53e0438b9bea",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\a\\src\\RecordSift.Domain\\obj\\Release\\RecordSift.Domain.pdb"
+          }
+        ],
+        "mvid": "a580e8f2-9a0f-4f84-814d-4731aa41c51f"
+      },
+      "checkoutPathPresentB": true,
+      "peB": {
+        "coffTimestamp": 1797895186,
+        "codeView": [
+          {
+            "guid": "ab5fac59-6529-4889-8a21-297627224a30",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\nested\\b\\src\\RecordSift.Domain\\obj\\Release\\RecordSift.Domain.pdb"
+          }
+        ],
+        "mvid": "ac9ed70b-d057-454f-804c-3b33b656055d"
+      }
+    },
+    {
+      "name": "RecordSift.Domain.pdb",
+      "sha256A": "5cb64840013699abd534c6694804c6e9ab3651ca63ec63fdc85ae75b5529db32",
+      "sha256B": "970445fcee4e392112086f53d29883b0c20b39abb988762d5e471416aa252b59",
+      "status": "different",
+      "firstDifferentOffset": 44,
+      "checkoutPathPresentA": true,
+      "checkoutPathPresentB": true
+    },
+    {
+      "name": "RecordSift.Domain.xml",
+      "sha256A": "ca7bece81dcd4887d362b4b1b7892dde0b9711f3fe086ebe7a31847f594a3f4c",
+      "sha256B": "ca7bece81dcd4887d362b4b1b7892dde0b9711f3fe086ebe7a31847f594a3f4c",
+      "status": "identical"
+    },
+    {
+      "name": "RecordSift.Infrastructure.Csv.dll",
+      "sha256A": "c7d68345c24290d81635e3782f5f34988c5440f24f80980d80452f954aa07fc6",
+      "sha256B": "fa0d91373c5084dd430c07a66b77155c9efce728ef985f1909ae76546d22dff4",
+      "status": "different",
+      "firstDifferentOffset": 136,
+      "checkoutPathPresentA": true,
+      "peA": {
+        "coffTimestamp": 1797895195,
+        "codeView": [
+          {
+            "guid": "8ac75985-9eea-4464-80fe-8e23d74fae59",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\a\\src\\RecordSift.Infrastructure.Csv\\obj\\Release\\RecordSift.Infrastructure.Csv.pdb"
+          }
+        ],
+        "mvid": "06cd70dc-4bdb-47e0-80fe-7dbf9e03389a"
+      },
+      "checkoutPathPresentB": true,
+      "peB": {
+        "coffTimestamp": 1797895188,
+        "codeView": [
+          {
+            "guid": "43acc1e8-a529-427a-9694-621e9f25fa01",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\nested\\b\\src\\RecordSift.Infrastructure.Csv\\obj\\Release\\RecordSift.Infrastructure.Csv.pdb"
+          }
+        ],
+        "mvid": "a6f578d3-24e2-4b1f-b323-4fa0f15e222d"
+      }
+    },
+    {
+      "name": "RecordSift.Infrastructure.Csv.pdb",
+      "sha256A": "30c090e7cc7aaedd20022f492a6c6f8be8480f6f1c77638f33fb894df3ed8d9d",
+      "sha256B": "7000edbd4c3e3110bcbab821dfd3d3c679f5a4a3f981cafa4aee4715c34353f8",
+      "status": "different",
+      "firstDifferentOffset": 44,
+      "checkoutPathPresentA": true,
+      "checkoutPathPresentB": true
+    },
+    {
+      "name": "RecordSift.Infrastructure.Csv.xml",
+      "sha256A": "3271a0350136c775c03e66639b489d453040aedd38eca6f39d802d8908d050bb",
+      "sha256B": "3271a0350136c775c03e66639b489d453040aedd38eca6f39d802d8908d050bb",
+      "status": "identical"
+    },
+    {
+      "name": "RecordSift.Infrastructure.Reporting.dll",
+      "sha256A": "1bf40c243beba187c29687a28997c646581dafadffe3deb4e2d36cc624e0d21a",
+      "sha256B": "ebdffda0779da38796f05a3806b94505ea407b99b33547df1a99400bd2c0de2c",
+      "status": "different",
+      "firstDifferentOffset": 136,
+      "checkoutPathPresentA": true,
+      "peA": {
+        "coffTimestamp": 1797895194,
+        "codeView": [
+          {
+            "guid": "160d09bf-1927-451d-8c5c-0047cad87eef",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\a\\src\\RecordSift.Infrastructure.Reporting\\obj\\Release\\RecordSift.Infrastructure.Reporting.pdb"
+          }
+        ],
+        "mvid": "ff3d7ce6-8300-4d89-8201-e6755400ee34"
+      },
+      "checkoutPathPresentB": true,
+      "peB": {
+        "coffTimestamp": 1797895187,
+        "codeView": [
+          {
+            "guid": "fb23ddbf-5d09-4e01-809a-0f46bc1a94e1",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\nested\\b\\src\\RecordSift.Infrastructure.Reporting\\obj\\Release\\RecordSift.Infrastructure.Reporting.pdb"
+          }
+        ],
+        "mvid": "a161d532-68cd-4494-9fb4-5e338a8f9ace"
+      }
+    },
+    {
+      "name": "RecordSift.Infrastructure.Reporting.pdb",
+      "sha256A": "bcd36e6e02979abb1a8c4dfcedaffc484bde5c5da3705bc1b1ba8b59e42695d2",
+      "sha256B": "417ce5c9516acd5bca7e76bfba07fc872841f8df8434630b030679b9a6e82e78",
+      "status": "different",
+      "firstDifferentOffset": 9224,
+      "checkoutPathPresentA": true,
+      "checkoutPathPresentB": true
+    },
+    {
+      "name": "RecordSift.Infrastructure.Reporting.xml",
+      "sha256A": "4f146c48173bfe46c93b6e303259d4a96cc276d342d6fcc46839adaa99bb09e5",
+      "sha256B": "4f146c48173bfe46c93b6e303259d4a96cc276d342d6fcc46839adaa99bb09e5",
+      "status": "identical"
+    },
+    {
+      "name": "RecordSift.Infrastructure.Xlsx.dll",
+      "sha256A": "e019eadaadb0d72bfb6cd6222536d832bc6b8bc2733ddee9b510d1eaf353c100",
+      "sha256B": "7d54662654bd322309cc1d7062a450c8312168cf0b061cf0800d353cd704c013",
+      "status": "different",
+      "firstDifferentOffset": 136,
+      "checkoutPathPresentA": true,
+      "peA": {
+        "coffTimestamp": 1797895195,
+        "codeView": [
+          {
+            "guid": "ca500c2a-e360-45e9-b422-81d550a3bab8",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\a\\src\\RecordSift.Infrastructure.Xlsx\\obj\\Release\\RecordSift.Infrastructure.Xlsx.pdb"
+          }
+        ],
+        "mvid": "9ea78f98-d22e-4a6d-b4d5-cddb8357735e"
+      },
+      "checkoutPathPresentB": true,
+      "peB": {
+        "coffTimestamp": 1797895187,
+        "codeView": [
+          {
+            "guid": "b42c8201-3a43-4e9d-85b1-215520faa15a",
+            "age": 1,
+            "path": "D:\\a\\RecordSift\\RecordSift\\experiment\\nested\\b\\src\\RecordSift.Infrastructure.Xlsx\\obj\\Release\\RecordSift.Infrastructure.Xlsx.pdb"
+          }
+        ],
+        "mvid": "14ad0563-b9be-4c97-8f0d-6980bd1b329a"
+      }
+    },
+    {
+      "name": "RecordSift.Infrastructure.Xlsx.pdb",
+      "sha256A": "f921a3043005c765df6ea6b9474758ce74b240442bf67fe622fcb88700b374ed",
+      "sha256B": "ebee9b94ccd75ac300979e76c4f3f31ccc64452aa0737352b04522a81873e67c",
+      "status": "different",
+      "firstDifferentOffset": 7176,
+      "checkoutPathPresentA": true,
+      "checkoutPathPresentB": true
+    },
+    {
+      "name": "RecordSift.Infrastructure.Xlsx.xml",
+      "sha256A": "e1d6c479e76c2ce07a4437e56b1b5249a777353a057d8551c537857fb27778c4",
+      "sha256B": "e1d6c479e76c2ce07a4437e56b1b5249a777353a057d8551c537857fb27778c4",
+      "status": "identical"
+    }
+  ],
+  "package": {
+    "entryBytesEqual": false,
+    "opcCorePartNormalizedEqual": false,
+    "entryDifferences": [
+      {
+        "name": "lib/net48/RecordSift.Application.dll",
+        "sha256A": "83596bd5615a4333b009af499efe147e3fc0857fab80672a1c9feb192c090096",
+        "sha256B": "10782aa3ebbdb7bdcf79450733a58e26cf12dada2124446a3ebb3f1145909cea"
+      },
+      {
+        "name": "lib/net48/RecordSift.Domain.dll",
+        "sha256A": "9a1245600e3fc644edf35130ca17bf3ae5eea9a3b19b4e3013c05a32980a24a0",
+        "sha256B": "812cc34fb0046e66b76396df0eca2e12e4f7797a2c1841a78b7c157b3d4315e5"
+      },
+      {
+        "name": "lib/net48/RecordSift.Infrastructure.Csv.dll",
+        "sha256A": "c7d68345c24290d81635e3782f5f34988c5440f24f80980d80452f954aa07fc6",
+        "sha256B": "fa0d91373c5084dd430c07a66b77155c9efce728ef985f1909ae76546d22dff4"
+      },
+      {
+        "name": "lib/net48/RecordSift.Infrastructure.Reporting.dll",
+        "sha256A": "1bf40c243beba187c29687a28997c646581dafadffe3deb4e2d36cc624e0d21a",
+        "sha256B": "ebdffda0779da38796f05a3806b94505ea407b99b33547df1a99400bd2c0de2c"
+      },
+      {
+        "name": "lib/net48/RecordSift.Infrastructure.Xlsx.dll",
+        "sha256A": "e019eadaadb0d72bfb6cd6222536d832bc6b8bc2733ddee9b510d1eaf353c100",
+        "sha256B": "7d54662654bd322309cc1d7062a450c8312168cf0b061cf0800d353cd704c013"
+      }
+    ],
+    "zipMetadataDifferences": [
+      "README.md",
+      "RecordSift.nuspec",
+      "[Content_Types].xml",
+      "_rels/.rels",
+      "lib/net48/RecordSift.Application.dll",
+      "lib/net48/RecordSift.Application.xml",
+      "lib/net48/RecordSift.Domain.dll",
+      "lib/net48/RecordSift.Domain.xml",
+      "lib/net48/RecordSift.Infrastructure.Csv.dll",
+      "lib/net48/RecordSift.Infrastructure.Csv.xml",
+      "lib/net48/RecordSift.Infrastructure.Reporting.dll",
+      "lib/net48/RecordSift.Infrastructure.Reporting.xml",
+      "lib/net48/RecordSift.Infrastructure.Xlsx.dll",
+      "lib/net48/RecordSift.Infrastructure.Xlsx.xml",
+      "package/services/metadata/core-properties/nuget.psmdcp"
+    ],
+    "zipOrderEqual": true,
+    "zipCommentEqual": true,
+    "corePartA": null,
+    "corePartB": null
+  }
+}

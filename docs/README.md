@@ -116,6 +116,8 @@ Source-level failures are distinguished from rejected records, and reporting con
 - [Cancellation and resource review](engineering/cancellation-resource-review.md) — bounded source-read tests and the remaining limits for [#304](https://github.com/infoconex/RecordSift/issues/304).
 
 - [Supply-chain assurance](engineering/supply-chain-assurance.md) — runtime inventory, action pinning and provenance evidence for [#302](https://github.com/infoconex/RecordSift/issues/302).
+- [Clean Windows build reproducibility](engineering/build-reproducibility.md) — two-build comparison and limitations for [#342](https://github.com/infoconex/RecordSift/issues/342).
+- [Phase 4 build assurance assessment](engineering/phase-4-quality-assessment.md) — CASE-009 reassessment and remaining decisions.
 
 - [Windows performance baselines](testing/performance-benchmarks.md) — repeatable import, allocation and cancellation measurements for [#300](https://github.com/infoconex/RecordSift/issues/300).
 
