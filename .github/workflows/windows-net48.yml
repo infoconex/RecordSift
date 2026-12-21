@@ -275,7 +275,7 @@ jobs:
           & .\scripts\verify_xml_documentation.ps1 -Negative
       - name: Upload NUnit XML evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nunit-net48-${{ github.run_id }}-${{ github.run_attempt }}
           path: TestResults/nunit-*.xml
@@ -406,7 +406,7 @@ jobs:
           Write-Host 'Expected packages pinned; NuGet audit reported no NU1900-NU1905 warnings.'
       - name: Upload NuGet audit evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuget-audit-${{ github.run_id }}-${{ github.run_attempt }}
           path: TestResults/nuget-audit.log
@@ -462,7 +462,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Coverage runner failed: $LASTEXITCODE" }
       - name: Upload complete coverage evidence (offline ZIP)
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: net48-code-coverage-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
