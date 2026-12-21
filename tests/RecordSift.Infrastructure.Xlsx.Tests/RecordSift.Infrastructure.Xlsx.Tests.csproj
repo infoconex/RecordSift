@@ -26,6 +26,13 @@
     <Reference Include="nunit.framework"><HintPath>..\..\packages\NUnit.3.14.0\lib\net45\nunit.framework.dll</HintPath><Private>True</Private></Reference>
   </ItemGroup>
   <ItemGroup><Compile Include="XlsxImporterAcceptanceTests.cs" />
+    <Compile Include="XlsxImporterTestSupport.cs" />
+    <Compile Include="XlsxCompatibilityTests.cs" />
+    <Compile Include="XlsxCultureTests.cs" />
+    <Compile Include="XlsxResourceLimitTests.cs" />
+    <Compile Include="XlsxMalformedWorkbookTests.cs" />
+    <Compile Include="XlsxSecurityRegressionTests.cs" />
+    <Compile Include="XlsxCancellationTests.cs" />
     <Compile Include="XlsxCellAccountingTests.cs" />
     <Compile Include="XlsxReaderFailureClassificationTests.cs" />
     <Compile Include="XlsxWorksheetSelectionAcceptanceTests.cs" /><None Include="packages.config" /></ItemGroup>
