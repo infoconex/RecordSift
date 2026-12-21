@@ -28,6 +28,12 @@ All six jobs reported Windows image 20261213.394.1, MSBuild 17.14.60.43110, C# 4
 
 The deterministic-only DLLs retained absolute CodeView paths. Mapping replaced them with `/_/recordsift` paths. The results support checkout-path dependence in the first mode and show that the selected mapping removed the observed byte differences in the second mode.
 
+## Metadata observations
+
+Across the deterministic-only A/B builds, all five assembly identities, file versions and product versions matched. The PE module version IDs, COFF timestamp fields and CodeView records differed in all five DLLs. The CodeView paths contained each checkout's absolute path, and the checkout paths were also present in the PDBs. For example, the Application module IDs were `443b5e7c-42bf-41ae-a319-26a3bc2b9f1c` and `4dedb7d4-48d4-44e9-bc6f-ac02a9e1e8a2`. The COFF field alone does not establish a wall-clock timestamp in a deterministic build.
+
+For mapped A/B, the five module IDs, COFF fields and CodeView records matched. The mapped PDBs did not contain the checkout roots. The byte comparisons and same-path control support path dependence as the observed cause. They do not isolate every internal PDB record.
+
 ## Package results
 
 | Compiler mode | Pair | Ordinary raw | Deterministic clock raw | Deterministic fixed raw |
@@ -58,3 +64,19 @@ Use the workflow on a PR that changes its tooling, or run the measurement script
 ~~~text
 python scripts/compare_deterministic_builds.py <inputs-directory> --expected-source <40-character-sha> --output <report-directory>
 ~~~
+
+## Main verification
+
+The [post-merge experiment](https://github.com/infoconex/RecordSift/actions/runs/50929303405) tested [b3857721f3aecf6de3bf9fefd55c3858cf501119](https://github.com/infoconex/RecordSift/commit/b3857721f3aecf6de3bf9fefd55c3858cf501119). Its [comparison JSON](evidence/deterministic-build-main-b3857721.json) was independently recomputed from all six downloaded build outputs and matched the CI report byte for byte. The mapped A/B fixed package SHA-256 was `95b866122ce06bb73596c60bdbd5808414bf24282d3809e80fc484fa037465e2`. The same 5/5 mapped DLL, PDB and XML matches and deterministic-only path differences were observed.
+
+| Verification | Result |
+|---|---|
+| [Windows build, tests, coverage and audit](https://github.com/infoconex/RecordSift/actions/runs/50929303305) | 447 cases, 446 passed, 0 failed, 1 intentionally skipped. 425 API and package entries verified. Coverage 94.10% line and 87.46% branch. |
+| [Independent NuGet consumer](https://github.com/infoconex/RecordSift/actions/runs/50929303323) | Internal prerelease and stable packages passed in a separate net48 consumer. |
+| [Documentation](https://github.com/infoconex/RecordSift/actions/runs/50929303288) | Requirement catalogs and internal links passed. |
+| [Supply chain](https://github.com/infoconex/RecordSift/actions/runs/50929303301) | Runtime inventory and immutable action checks passed. |
+| [Baseline reproducibility](https://github.com/infoconex/RecordSift/actions/runs/50929303360) | Clean Windows comparison completed. |
+| [Action compatibility](https://github.com/infoconex/RecordSift/actions/runs/50929303381) | Passed. |
+| [Source metrics](https://github.com/infoconex/RecordSift/actions/runs/50910270120) | Passed for bab8ea39859b5675ced525c5a7bc15995859ee7c. Production source and metrics tooling were unchanged through b3857721; path filters did not rerun metrics on the merge. |
+
+The main build used the same recorded image and toolchain versions as the first experiment. The main comparison report SHA-256 is `91d27a7120c954ec7ccdafc6c084de592b963150ca4b80e4014bd8be67006518`. CI artifacts expire under the configured retention policy. The checked-in reports preserve the comparison results.

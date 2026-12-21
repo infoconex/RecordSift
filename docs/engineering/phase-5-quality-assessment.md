@@ -19,3 +19,5 @@ The equally weighted mean remains **4.6/5, Grade A**, with moderate confidence. 
 ## Remaining decisions
 
 Review adoption of deterministic compilation, stable path mapping and fixed NuGet timestamps in a separate change. Verify the supported release path and consumer before changing defaults. Signed attestations require a separate permissions and verification decision. Deferred dependency and feature work remain separate.
+
+The [post-merge experiment](deterministic-build-experiment.md#main-verification) repeated the comparison on b3857721f3aecf6de3bf9fefd55c3858cf501119. The matching mapped outputs and passing compatibility checks support the same scores. Production defaults remain unchanged.
