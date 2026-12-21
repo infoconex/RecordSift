@@ -16,7 +16,9 @@ Use three separately compiled and executed traditional .NET Framework 4.8 NUnit 
 | `RecordSift.Application.Tests` | `RecordSift.Application`, `RecordSift.Domain` | Application use case/port policy, in-memory fake tests, shared abstract `CsvRecordReaderContractTests`. |
 | `RecordSift.Infrastructure.Csv.Tests` | `RecordSift.Application.Tests`, `RecordSift.Application`, `RecordSift.Domain`, `RecordSift.Infrastructure.Csv` | Real CsvHelper adapter integration and inherited conformance tests. |
 
-NUnit is an approved development-only test runner, not a third-party import implementation. The NUnit console runner is restored from the Domain test project's pinned `packages.config`; other test projects pin only the NUnit framework.
+NUnit is an approved development-only test runner, not a third-party import implementation. The NUnit console runner is restored from the Domain test project's pinned `packages.config`; other test projects pin only the NUnit framework and its required runtime dependencies.
+
+The [NUnit 5 migration](https://github.com/infoconex/RecordSift/issues/336) adds pinned NUnit runtime support assemblies to the test projects. The architecture validator permits only the reviewed assembly paths in Domain and Application tests. Production dependency boundaries remain unchanged.
 
 The old combined project and namespace are removed. Move test fixtures to layer-identifying namespaces; split namespace and assembly isolation assertions without weakening any test. Move the CSV default delimiter test to Application because `CsvReadOptions` belongs to the input port, not Domain.
 

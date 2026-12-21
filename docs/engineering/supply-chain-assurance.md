@@ -20,6 +20,8 @@ The self-tests reject a mutable action reference and a modified SBOM. Generated 
 
 ## Dependency monitoring and release controls
 
+[Issue #336](https://github.com/infoconex/RecordSift/issues/336) coordinates NUnit 5.0.0 across the five test projects with ConsoleRunner 3.22.0. NUnit and its test-only .NET Framework dependencies are MIT licensed. Version-specific evidence is available for [NUnit](https://github.com/nunit/nunit/blob/v5.0.0/nuget/framework/nunit.nuspec), [Unsafe](https://www.nuget.org/packages/System.Runtime.CompilerServices.Unsafe/6.1.2), [Tasks.Extensions](https://www.nuget.org/packages/System.Threading.Tasks.Extensions/4.6.3) and [ValueTuple](https://www.nuget.org/packages/System.ValueTuple/4.6.2). The Windows NuGet audit covers the restored manifests and remains a point-in-time check. These test packages are excluded from the RecordSift distribution.
+
 [Issue #332](https://github.com/infoconex/RecordSift/issues/332) coordinates artifact upload v7.0.2 and download v8.0.2. The non-publishing compatibility workflow checks synthetic archives from both upload v4 and v7 on Windows with the v8 downloader on Linux, including content, source identifier and SHA-256. Cross-run recovery and publication require separately authorized execution. Existing artifact names, retention, access permissions and non-archived uploads remain unchanged.
 
 [Issue #330](https://github.com/infoconex/RecordSift/issues/330) updates the pinned checkout action to v7.0.1. Workflow permissions, credential persistence and owner-controlled publication remain unchanged. Release workflows require their own authorized execution to verify the full publication path.
