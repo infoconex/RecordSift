@@ -109,6 +109,8 @@ Source-level failures are distinguished from rejected records, and reporting con
 
 ## Independent engineering issues
 
+- [Supply-chain assurance](engineering/supply-chain-assurance.md) — runtime inventory, action pinning and provenance evidence for [#302](https://github.com/infoconex/RecordSift/issues/302).
+
 - [Windows performance baselines](testing/performance-benchmarks.md) — repeatable import, allocation and cancellation measurements for [#300](https://github.com/infoconex/RecordSift/issues/300).
 
 - [#51 — Behavioral specification](https://github.com/infoconex/RecordSift/issues/51)

@@ -1,0 +1,53 @@
+name: Supply-chain evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**/packages.config'
+      - 'NuGet.Config'
+      - '.github/workflows/**'
+      - '.github/dependabot.yml'
+      - 'scripts/measure_supply_chain.ps1'
+      - 'scripts/verify_action_pins.ps1'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**/packages.config'
+      - 'NuGet.Config'
+      - '.github/workflows/**'
+      - '.github/dependabot.yml'
+      - 'scripts/measure_supply_chain.ps1'
+      - 'scripts/verify_action_pins.ps1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    name: Verify runtime inventory and immutable actions
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Verify action pins
+        shell: pwsh
+        run: ./scripts/verify_action_pins.ps1 -SelfTest
+      - name: Restore pinned packages
+        shell: pwsh
+        run: |
+          nuget restore RecordSift.sln -NonInteractive -PackagesDirectory packages -ConfigFile NuGet.Config
+          if ($LASTEXITCODE -ne 0) { throw "NuGet restore failed: $LASTEXITCODE" }
+      - name: Generate and verify inventory
+        shell: pwsh
+        run: ./scripts/measure_supply_chain.ps1 -SelfTest
+      - name: Upload evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: recordsift-supply-chain-${ github.run_id }
+          path: TestResults/supply-chain/
+          if-no-files-found: error
+          retention-days: 30

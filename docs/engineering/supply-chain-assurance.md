@@ -1,0 +1,25 @@
+# Supply-chain assurance
+
+[Issue #302](https://github.com/infoconex/RecordSift/issues/302) adds repeatable evidence for the existing Windows build. The [supply-chain workflow](../../.github/workflows/supply-chain-evidence.yml) restores from the repository's NuGet configuration and records a CycloneDX 1.5 JSON inventory. It runs on relevant pull requests, changes to main and manual dispatch. It has read-only repository permissions and never publishes packages.
+
+## Scope and verification
+
+The inventory covers the exact packages listed in production packages.config files, including installed transitive packages that those files explicitly enumerate. It excludes test/build tools, the runner image and dependencies not listed in those manifests. It does not infer dependency edges or claim to describe the entire build environment. Each entry records the restored archive's identity and SHA-256. The workflow checks the nuspec identity, compares the inventory to the manifests and restored archives, and verifies the SBOM hash recorded in provenance.
+
+The provenance file records the checked-out commit, whether the working tree was dirty, the workflow run when available and the SBOM hash. It is unsigned. These checks detect inconsistent or accidentally altered evidence relative to the local restore and source. A party able to replace the packages and both evidence files could regenerate the hashes. The files do not establish independent publisher identity, source authenticity or a signed build attestation. No package upload or release authorization follows from this job.
+
+Run on Windows with PowerShell 7, Git and NuGet CLI after restoring RecordSift.sln with NuGet.Config
+
+~~~powershell
+./scripts/verify_action_pins.ps1 -SelfTest
+./scripts/measure_supply_chain.ps1 -SelfTest
+./scripts/measure_supply_chain.ps1 -VerifyOnly
+~~~
+
+The self-tests reject a mutable action reference and a modified SBOM. Generated evidence is in TestResults/supply-chain and is retained by Actions for 30 days. The action check covers conventional uses declarations in workflow files, permits repository-local actions and requires full commit SHAs for external actions or SHA-256 digests for container actions. It does not inspect nested local action definitions.
+
+## Dependency monitoring and release controls
+
+[Dependabot configuration](../../.github/dependabot.yml) requests weekly NuGet and GitHub Actions version updates. Actual operation depends on GitHub repository settings and service availability. Security alerts and security updates must be enabled and reviewed by the owner. Legacy packages.config can limit automatic updates of transitive dependencies. Every proposed update requires review of package compatibility, license, advisories, pinned package declarations and the existing independent consumer tests.
+
+The existing Windows NuGet vulnerability audit and [release governance](release-gates.md) remain in force. Audit results are point-in-time evidence. Signed artifact attestations and stronger reproducibility verification remain possible future assurance work. Availability and authorization should be checked before adding signing permissions or external services. The existing owner GO and publication controls remain unchanged.
