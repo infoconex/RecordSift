@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\..\packages\NUnit.5.0.0\build\NUnit.props" Condition="Exists('..\..\packages\NUnit.5.0.0\build\NUnit.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
@@ -13,23 +14,41 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols><DebugType>full</DebugType>
-    <Optimize>false</Optimize><OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants><WarningLevel>4</WarningLevel>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize><OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants><WarningLevel>4</WarningLevel>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="nunit.framework, Version=5.0.0.0, Culture=neutral, PublicKeyToken=2638cd05610744eb">
+      <HintPath>..\..\packages\NUnit.5.0.0\lib\net462\nunit.framework.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="nunit.framework.legacy, Version=5.0.0.0, Culture=neutral, PublicKeyToken=2638cd05610744eb">
+      <HintPath>..\..\packages\NUnit.5.0.0\lib\net462\nunit.framework.legacy.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="Microsoft.VisualBasic" />
-    <Reference Include="System.Web.Extensions" />
-    <Reference Include="nunit.framework">
-      <HintPath>..\..\packages\NUnit.3.14.0\lib\net45\nunit.framework.dll</HintPath><Private>True</Private>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+      <HintPath>..\..\packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+      <Private>True</Private>
     </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51">
+      <HintPath>..\..\packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Web.Extensions" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -47,18 +66,29 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RecordSift.Infrastructure.Csv/RecordSift.Infrastructure.Csv.csproj">
-      <Project>{7B54F6F4-33DF-4A68-A2BC-28F3402D8125}</Project><Name>RecordSift.Infrastructure.Csv</Name>
+      <Project>{7B54F6F4-33DF-4A68-A2BC-28F3402D8125}</Project>
+      <Name>RecordSift.Infrastructure.Csv</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\src\RecordSift.Infrastructure.Reporting\RecordSift.Infrastructure.Reporting.csproj">
       <Project>{A2C6F539-1648-42A5-A04D-F27389A6F22B}</Project>
       <Name>RecordSift.Infrastructure.Reporting</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\src\RecordSift.Application\RecordSift.Application.csproj">
-      <Project>{A1EC796C-6724-4195-BFAF-98326A5C1868}</Project><Name>RecordSift.Application</Name>
+      <Project>{A1EC796C-6724-4195-BFAF-98326A5C1868}</Project>
+      <Name>RecordSift.Application</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\src\RecordSift.Domain\RecordSift.Domain.csproj">
-      <Project>{D107315D-E4EA-4C77-8A14-8F34F76B2100}</Project><Name>RecordSift.Domain</Name>
+      <Project>{D107315D-E4EA-4C77-8A14-8F34F76B2100}</Project>
+      <Name>RecordSift.Domain</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\..\packages\System.ValueTuple.4.6.2\build\net471\System.ValueTuple.targets" Condition="Exists('..\..\packages\System.ValueTuple.4.6.2\build\net471\System.ValueTuple.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Enable NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105.The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\..\packages\System.ValueTuple.4.6.2\build\net471\System.ValueTuple.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\System.ValueTuple.4.6.2\build\net471\System.ValueTuple.targets'))" />
+    <Error Condition="!Exists('..\..\packages\NUnit.5.0.0\build\NUnit.props')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\NUnit.5.0.0\build\NUnit.props'))" />
+  </Target>
 </Project>
