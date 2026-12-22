@@ -91,6 +91,14 @@ class CoverageReportTests(unittest.TestCase):
             summary,
         )
 
+    def test_resolves_mapped_release_source(self):
+        source, relative = source_path("/_/recordsift/src/Demo/Foo.cs", self.root)
+        self.assertEqual((self.root / "src" / "Demo" / "Foo.cs").resolve(), source)
+        self.assertEqual("src/Demo/Foo.cs", relative)
+        self.coverage.write_text(xml_fixture("/_/recordsift/src/Demo/Foo.cs"))
+        render(self.coverage, self.output, self.root)
+        self.assertTrue((self.output / "index.html").is_file())
+
     def test_rejects_traversal(self):
         self.coverage.write_text(xml_fixture(r"C:\repo\src\..\outside.cs"))
         with self.assertRaisesRegex(ValueError, "Unsafe source path"):

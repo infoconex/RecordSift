@@ -77,7 +77,13 @@ try {
         $source = @($classes | Where-Object { $_.GetAttribute('filename') -match '(^|[/\\])src[/\\].*\.cs$' })
         if ($source.Count -eq 0) { throw "Coverage package '$($package.name)' has no RecordSift source file paths." }
         $existingFiles = @($source | Where-Object {
-            $file = $_.GetAttribute('filename').Replace('/', [IO.Path]::DirectorySeparatorChar)
+            # Release PDBs use the stable compiler path. Resolve it to this checkout.
+            $file = $_.GetAttribute('filename').Replace('\', '/')
+            $mappedPrefix = '/_/recordsift/'
+            if ($file.StartsWith($mappedPrefix, [StringComparison]::Ordinal)) {
+                $file = $file.Substring($mappedPrefix.Length)
+            }
+            $file = $file.Replace('/', [IO.Path]::DirectorySeparatorChar)
             $resolved = if ([IO.Path]::IsPathRooted($file)) { $file } else { Join-Path $root $file }
             Test-Path -LiteralPath $resolved -PathType Leaf
         })
