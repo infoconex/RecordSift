@@ -71,6 +71,14 @@ class ExperimentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mapping"):
             experiment.summarize(self.root, SOURCE)
 
+    def test_rejects_mapping_in_deterministic_only_control(self):
+        path = self.root / "experiment-deterministic-A" / "environment.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["projectSettings"][0]["properties"]["PathMap"] = data["checkoutPath"] + "=/_/recordsift"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "control"):
+            experiment.summarize(self.root, SOURCE)
+
     def test_rejects_inconsistent_commit_timestamps(self):
         path = self.root / "experiment-mapped-A" / "environment.json"
         data = json.loads(path.read_text(encoding="utf-8"))

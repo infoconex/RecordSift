@@ -1,4 +1,4 @@
-# Measure the existing Release build without changing compiler or packaging settings.
+# Measure Release builds and optional compiler and packaging variants without publishing.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$SourceCommit,
@@ -12,6 +12,7 @@ Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $compilerArguments = @()
 if ($CompilerMode -ne 'baseline') { $compilerArguments += '/p:Deterministic=true' }
+if ($CompilerMode -eq 'deterministic') { $compilerArguments += '/p:PathMap=' }
 if ($CompilerMode -eq 'mapped') {
     if ($root -match '[;,=]') { throw 'Checkout path contains an MSBuild property separator.' }
     $compilerArguments += "/p:PathMap=$root=/_/recordsift"
@@ -132,16 +133,24 @@ try {
             $stage = Join-Path $packageDirectory 'staging'
             $manifest = Join-Path $stage 'RecordSift.nuspec'
             if (-not (Test-Path -LiteralPath $manifest)) { throw 'Staged nuspec missing.' }
-            foreach ($variant in @('clock', 'fixed')) {
-                $variantDirectory = Join-Path $output "nuget-$variant"
+            foreach ($variant in @('ordinary', 'clock', 'fixed')) {
+                $variantDirectory = if ($variant -eq 'ordinary') {
+                    Join-Path $temporary 'nuget-ordinary'
+                } else {
+                    Join-Path $output "nuget-$variant"
+                }
                 New-Item -ItemType Directory -Path $variantDirectory | Out-Null
                 $packArguments = @('pack', $manifest, '-BasePath', $stage, '-OutputDirectory', $variantDirectory,
-                    '-Version', '0.1.0-rc.1', '-NonInteractive', '-Deterministic')
+                    '-Version', '0.1.0-rc.1', '-NonInteractive')
+                if ($variant -ne 'ordinary') { $packArguments += '-Deterministic' }
                 if ($variant -eq 'fixed') { $packArguments += @('-DeterministicTimestamp', $sourceEpoch) }
                 & $nuget @packArguments
                 if ($LASTEXITCODE -ne 0) { throw "NuGet $variant pack failed." }
-                if (-not (Test-Path -LiteralPath (Join-Path $variantDirectory 'RecordSift.0.1.0-rc.1.nupkg'))) {
-                    throw "NuGet $variant package missing."
+                $variantPackage = Join-Path $variantDirectory 'RecordSift.0.1.0-rc.1.nupkg'
+                if (-not (Test-Path -LiteralPath $variantPackage)) { throw "NuGet $variant package missing." }
+                if ($variant -eq 'ordinary') {
+                    # Keep the historical non-deterministic packaging control after Release adoption.
+                    Copy-Item -LiteralPath $variantPackage -Destination (Join-Path $output 'files') -Force
                 }
             }
         }

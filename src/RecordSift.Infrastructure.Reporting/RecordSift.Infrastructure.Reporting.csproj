@@ -24,6 +24,8 @@
     <DefineConstants>TRACE</DefineConstants><WarningLevel>4</WarningLevel>
     <DocumentationFile>bin\Release\RecordSift.Infrastructure.Reporting.xml</DocumentationFile>
     <WarningsAsErrors>1591</WarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))=/_/recordsift</PathMap>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />

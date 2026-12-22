@@ -119,6 +119,8 @@ Source-level failures are distinguished from rejected records, and reporting con
 - [Clean Windows build reproducibility](engineering/build-reproducibility.md) — two-build comparison and limitations for [#342](https://github.com/infoconex/RecordSift/issues/342).
 - [Deterministic build experiment](engineering/deterministic-build-experiment.md) — controlled Windows compiler and NuGet comparisons for [#344](https://github.com/infoconex/RecordSift/issues/344).
 - [Phase 5 quality assessment](engineering/phase-5-quality-assessment.md) — CASE-009 reassessment and remaining decisions.
+- [Deterministic Release builds](engineering/deterministic-release-builds.md) — supported build settings, candidate packaging and verification for [#348](https://github.com/infoconex/RecordSift/issues/348).
+- [Phase 6 quality assessment](engineering/phase-6-quality-assessment.md) — CASE-009 reassessment after Release build adoption.
 - [Phase 4 build assurance assessment](engineering/phase-4-quality-assessment.md) — CASE-009 reassessment and remaining decisions.
 
 - [Windows performance baselines](testing/performance-benchmarks.md) — repeatable import, allocation and cancellation measurements for [#300](https://github.com/infoconex/RecordSift/issues/300).

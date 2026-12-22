@@ -81,10 +81,12 @@ def validate_environment(build, source, mode):
         properties = project["properties"]
         if str(properties.get("Deterministic", "")).lower() != "true":
             raise ValueError("Deterministic property was not evaluated as true: " + str(build))
+        path_map = str(properties.get("PathMap", ""))
         if mode == "mapped":
-            path_map = str(properties.get("PathMap", ""))
             if environment["checkoutPath"].lower() not in path_map.lower() or "/_/recordsift" not in path_map:
                 raise ValueError("Expected checkout mapping absent: " + str(build))
+        elif path_map:
+            raise ValueError("Deterministic-only control must not use path mapping: " + str(build))
     return environment
 
 

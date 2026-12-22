@@ -13,3 +13,7 @@
 **License and release gate (2026-10-31 update):** Owner-approved RecordSift **MIT** license, Copyright (c) 2026 Infoconex, is committed as root `LICENSE` (#186). The `.nuspec` uses `<license type="expression">MIT</license>` and packages both root `LICENSE` and `THIRD-PARTY-NOTICES.md`. CI verifies the expression, both exact packaged texts, and their presence in an independently installed package. The candidate remains for unpublished CI/local verification **only**. Before public distribution, approve an appropriate final stable version, repeat consumer/security acceptance against that artifact, and secure **separate explicit authorization** for promotion and publication.
 
 **No cross-platform promise:** Only Windows/.NET Framework 4.8 is supported. `main` promotion and package publication remain separately authorized steps.
+
+## Deterministic candidate builds
+
+[Issue #348](https://github.com/infoconex/RecordSift/issues/348) adds deterministic Release compilation and fixed source-commit timestamps to local candidate packaging. Use NuGet CLI 7.9 or later. The [build guidance](deterministic-release-builds.md) explains the comparison and environment limits. This change does not alter or authorize publication of any released package.

@@ -43,6 +43,12 @@ $sourceCommit = (& $git -C $root rev-parse --verify HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $sourceCommit -cnotmatch '^[0-9a-fA-F]{40}$') {
     throw 'A verified 40-character source Git commit is required for packaging.'
 }
+
+# Use the source commit time for every ZIP entry, independent of the build clock.
+$sourceEpoch = (& $git -C $root show -s '--format=%ct' $sourceCommit).Trim()
+if ($LASTEXITCODE -ne 0 -or $sourceEpoch -notmatch '^\d+$') {
+    throw 'A source commit timestamp is required for deterministic packaging.'
+}
 [xml]$stagedManifest = Get-Content -LiteralPath (Join-Path $root 'packaging\RecordSift.nuspec') -Raw
 $repository = $stagedManifest.SelectSingleNode('/*[local-name()="package"]/*[local-name()="metadata"]/*[local-name()="repository"]')
 if ($null -eq $repository -or $repository.GetAttribute('url') -cne 'https://github.com/infoconex/RecordSift.git') {
@@ -53,7 +59,13 @@ $repository.SetAttribute('commit', $sourceCommit)
 $stagedNuspec = Join-Path $stage 'RecordSift.nuspec'
 $stagedManifest.Save($stagedNuspec)
 $nuget = Get-Command nuget -ErrorAction Stop
-& $nuget.Source pack $stagedNuspec -BasePath $stage -OutputDirectory $destination -Version $PackageVersion -NonInteractive
+$nugetHelp = @(& $nuget.Source help)
+if ($LASTEXITCODE -ne 0) { throw 'Cannot determine the NuGet CLI version.' }
+$nugetVersion = [regex]::Match(($nugetHelp -join "`n"), '(?m)^NuGet Version:\s*(\d+\.\d+(?:\.\d+){0,2})')
+if (-not $nugetVersion.Success -or [version]$nugetVersion.Groups[1].Value -lt [version]'7.9') {
+    throw 'Deterministic packaging requires NuGet CLI 7.9 or later.'
+}
+& $nuget.Source pack $stagedNuspec -BasePath $stage -OutputDirectory $destination -Version $PackageVersion -NonInteractive -Deterministic -DeterministicTimestamp $sourceEpoch
 if ($LASTEXITCODE -ne 0) { throw "NuGet pack failed: $LASTEXITCODE" }
 $package = Join-Path $destination "RecordSift.$PackageVersion.nupkg"
 if (-not (Test-Path -LiteralPath $package)) { throw "Expected package missing: $package" }
