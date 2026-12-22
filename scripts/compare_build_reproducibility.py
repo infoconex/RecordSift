@@ -1,10 +1,13 @@
 """Compare independently built RecordSift outputs without modifying them."""
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
+import ntpath
 import re
 import struct
+import sys
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
@@ -262,13 +265,67 @@ def markdown(report):
     return "\n".join(lines)
 
 
+def verify_release(report, left, right, source_epoch):
+    """Check raw output equality and the settings used by the supported Release build."""
+    errors = []
+    environments = (report["environmentA"], report["environmentB"])
+    toolchain = ("imageOS", "imageVersion", "windowsVersion", "msbuildVersion",
+                 "compilerVersion", "nugetVersion", "targetingPackFiles", "restoredPackages")
+    for key in toolchain:
+        if not environments[0].get(key) or environments[0].get(key) != environments[1].get(key):
+            errors.append("Toolchain or dependency evidence differs or is missing: " + key)
+
+    for label, environment in zip(("A", "B"), environments):
+        if environment.get("configuration") != "Release|Any CPU":
+            errors.append(label + ": expected Release|Any CPU")
+        root = environment.get("checkoutPath", "")
+        settings = environment.get("projectSettings", [])
+        if sorted(item.get("project", "") for item in settings) != sorted(NAMES):
+            errors.append(label + ": incomplete production project settings")
+        for project in settings:
+            properties = project.get("properties", {})
+            mapping = str(properties.get("PathMap", "")).rsplit("=", 1)
+            if (str(properties.get("Deterministic", "")).lower() != "true" or
+                    len(mapping) != 2 or not root or
+                    ntpath.normcase(ntpath.normpath(mapping[0])) != ntpath.normcase(ntpath.normpath(root)) or
+                    mapping[1] != "/_/recordsift"):
+                errors.append(label + ": invalid deterministic settings for " + str(project.get("project")))
+        tasks = environment.get("observedCompilerTaskParameters", [])
+        if not any(re.match(r"Task Parameter:Deterministic=true(?:\s|$)", t, re.IGNORECASE) for t in tasks):
+            errors.append(label + ": deterministic compiler task parameter missing")
+        if not any(t.startswith("Task Parameter:PathMap=" + root + "=/_/recordsift") for t in tasks):
+            errors.append(label + ": mapped compiler task parameter missing")
+
+    required = REQUIRED | OPTIONAL
+    rows = {row["name"]: row for row in report["artifacts"]}
+    for name in sorted(required):
+        if rows.get(name, {}).get("status") != "identical":
+            errors.append("Raw output differs or is missing: " + name)
+
+    # ZIP timestamps have two-second resolution. NuGet writes the supplied UTC time.
+    try:
+        date = datetime.fromtimestamp(int(source_epoch), timezone.utc)
+        expected = (date.year, date.month, date.day, date.hour, date.minute, date.second // 2 * 2)
+        for label, directory in (("A", left), ("B", right)):
+            with zipfile.ZipFile(directory / "files" / PACKAGE) as archive:
+                if not archive.infolist() or any(item.date_time != expected for item in archive.infolist()):
+                    errors.append(label + ": package timestamps do not match the source commit")
+    except (ValueError, OverflowError, OSError, zipfile.BadZipFile) as error:
+        errors.append("Cannot verify package timestamp: " + str(error))
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("left", type=Path)
     parser.add_argument("right", type=Path)
     parser.add_argument("--expected-source", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--verify-release", action="store_true", help="Check supported Release outputs")
+    parser.add_argument("--source-epoch", help="Source commit time in Unix seconds for release verification")
     args = parser.parse_args()
+    if args.verify_release and (not args.source_epoch or not args.source_epoch.isdigit()):
+        parser.error("--verify-release requires a numeric --source-epoch")
     if not re.fullmatch(r"[0-9a-f]{40}", args.expected_source):
         parser.error("Expected source must be a full lowercase Git SHA")
     report = compare(args.left, args.right, args.expected_source)
@@ -276,6 +333,12 @@ def main():
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (args.output / "report.md").write_text(markdown(report), encoding="utf-8")
     print(markdown(report))
+    if args.verify_release:
+        errors = verify_release(report, args.left, args.right, args.source_epoch)
+        if errors:
+            print("Release reproducibility verification failed:\n" + "\n".join(errors), file=sys.stderr)
+            raise SystemExit(1)
+        print("Supported Release outputs match byte for byte.")
 
 
 if __name__ == "__main__":

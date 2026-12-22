@@ -142,5 +142,63 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual("x.pdb", result["codeView"][0]["path"])
 
 
+    def configure_release(self, root):
+        environment_file = root / "environment.json"
+        environment = json.loads(environment_file.read_text(encoding="utf-8"))
+        checkout = str(root)
+        environment.update({
+            "configuration": "Release|Any CPU",
+            "imageOS": "win22", "imageVersion": "image", "windowsVersion": "windows",
+            "msbuildVersion": "msbuild", "compilerVersion": "compiler", "nugetVersion": "nuget",
+            "targetingPackFiles": [{"file": "mscorlib.dll", "sha256": "hash"}],
+            "restoredPackages": [{"id": "package", "version": "1.0"}],
+            "projectSettings": [
+                {"project": name, "properties": {"Deterministic": "true", "PathMap": checkout + "=/_/recordsift"}}
+                for name in comparison.NAMES
+            ],
+            "observedCompilerTaskParameters": [
+                "Task Parameter:Deterministic=True (TaskId:1)",
+                "Task Parameter:PathMap=" + checkout + "=/_/recordsift (TaskId:1)",
+            ],
+        })
+        environment_file.write_text(json.dumps(environment), encoding="utf-8")
+        for name in comparison.NAMES:
+            (root / "files" / (name + ".pdb")).write_bytes(("symbols " + name).encode())
+
+    def test_supported_release_verifies_raw_outputs_and_source_timestamp(self):
+        a = make_build(self.root / "a")
+        b = make_build(self.root / "b")
+        self.configure_release(a)
+        self.configure_release(b)
+        report = comparison.compare(a, b, SOURCE)
+        self.assertEqual([], comparison.verify_release(report, a, b, "1735689600"))
+        self.assertTrue(any("timestamps" in e for e in comparison.verify_release(report, a, b, "1735689602")))
+
+    def test_supported_release_rejects_unmapped_or_different_outputs(self):
+        a = make_build(self.root / "a")
+        b = make_build(self.root / "b")
+        self.configure_release(a)
+        self.configure_release(b)
+        (b / "files" / (comparison.NAMES[0] + ".pdb")).write_bytes(b"different")
+        report = comparison.compare(a, b, SOURCE)
+        report["environmentB"]["projectSettings"][0]["properties"]["PathMap"] = ""
+        report["environmentB"]["compilerVersion"] = "different"
+        errors = comparison.verify_release(report, a, b, "1735689600")
+        self.assertTrue(any("invalid deterministic settings" in e for e in errors))
+        self.assertTrue(any("compilerVersion" in e for e in errors))
+        self.assertTrue(any(".pdb" in e for e in errors))
+
+    def test_supported_release_rejects_missing_symbols_and_zip_only_difference(self):
+        a = make_build(self.root / "a")
+        b = make_build(self.root / "b", timestamp=(2026, 1, 1, 0, 0, 0))
+        self.configure_release(a)
+        self.configure_release(b)
+        (b / "files" / (comparison.NAMES[0] + ".pdb")).unlink()
+        report = comparison.compare(a, b, SOURCE)
+        errors = comparison.verify_release(report, a, b, "1735689600")
+        self.assertTrue(any(".pdb" in e for e in errors))
+        self.assertTrue(any(comparison.PACKAGE in e for e in errors))
+
+
 if __name__ == "__main__":
     unittest.main()

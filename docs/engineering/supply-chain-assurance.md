@@ -42,6 +42,10 @@ The experiment leaves build settings and release governance unchanged. Determini
 
 [Issue #344](https://github.com/infoconex/RecordSift/issues/344) tested deterministic compilation, checkout-root path mapping and NuGet timestamp options on independent Windows jobs. The [experiment](deterministic-build-experiment.md) records matching mapped binaries and fixed-timestamp packages for the tested source and environment. The [comparison JSON](evidence/deterministic-build-experiment-2026-12-21.json) preserves hashes and settings.
 
-Production build and release defaults remain unchanged. The [Phase 5 assessment](phase-5-quality-assessment.md) retains the original equal weights and 4.6 score. Adoption and signed attestations remain separately reviewable.
+At Phase 5, production build and release defaults remained unchanged. The [Phase 5 assessment](phase-5-quality-assessment.md) retains the original equal weights and 4.6 score. Adoption and signed attestations remain separately reviewable.
 
 The [main verification](deterministic-build-experiment.md#main-verification) records the post-merge comparison and CI checks, including the prior metrics run for unchanged source. The [main comparison JSON](evidence/deterministic-build-main-b3857721.json) preserves the measured output.
+
+## Supported Release build
+
+[Issue #348](https://github.com/infoconex/RecordSift/issues/348) adopts deterministic Release compilation, checkout-root mapping and source-commit timestamps for local candidate packages. The [build guidance](deterministic-release-builds.md) describes the independent Windows comparison and its limits. The [Phase 6 assessment](phase-6-quality-assessment.md) retains the original equal weights. Signed attestations remain separately scoped.

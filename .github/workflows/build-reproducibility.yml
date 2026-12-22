@@ -8,6 +8,11 @@ on:
       - 'scripts/measure_build_reproducibility.ps1'
       - 'scripts/compare_build_reproducibility.py'
       - 'scripts/test_build_reproducibility.py'
+      - 'scripts/build_release_candidate.ps1'
+      - 'src/**/*.csproj'
+      - 'packaging/**'
+      - 'NuGet.Config'
+      - 'RecordSift.sln'
       - 'docs/engineering/build-reproducibility.md'
   push:
     branches: [main]
@@ -16,6 +21,11 @@ on:
       - 'scripts/measure_build_reproducibility.ps1'
       - 'scripts/compare_build_reproducibility.py'
       - 'scripts/test_build_reproducibility.py'
+      - 'scripts/build_release_candidate.ps1'
+      - 'src/**/*.csproj'
+      - 'packaging/**'
+      - 'NuGet.Config'
+      - 'RecordSift.sln'
       - 'docs/engineering/build-reproducibility.md'
 
 permissions:
@@ -86,9 +96,13 @@ jobs:
           SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          python3 scripts/compare_build_reproducibility.py inputs/a inputs/b --expected-source "$SOURCE_COMMIT" --output comparison > comparison-summary.md
+          SOURCE_EPOCH="$(git show -s --format=%ct "$SOURCE_COMMIT")"
+          result=0
+          python3 scripts/compare_build_reproducibility.py inputs/a inputs/b --expected-source "$SOURCE_COMMIT" --output comparison --verify-release --source-epoch "$SOURCE_EPOCH" > comparison-summary.md || result=$?
           cat comparison-summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"
       - name: Upload comparison report
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: repro-comparison
