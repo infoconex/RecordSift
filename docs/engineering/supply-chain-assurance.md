@@ -49,3 +49,7 @@ The [main verification](deterministic-build-experiment.md#main-verification) rec
 ## Supported Release build
 
 [Issue #348](https://github.com/infoconex/RecordSift/issues/348) adopts deterministic Release compilation, checkout-root mapping and source-commit timestamps for local candidate packages. The [build guidance](deterministic-release-builds.md) describes the independent Windows comparison and its limits. The [Phase 6 assessment](phase-6-quality-assessment.md) retains the original equal weights. Signed attestations remain separately scoped.
+
+## Signed provenance decision
+
+[Issue #350](https://github.com/infoconex/RecordSift/issues/350) records the [signed artifact provenance assessment](artifact-attestation-assessment.md). Verified attestations could add workflow identity and tamper evidence for the exact package, subject to the trust assumptions and verification policy described there. No signing permissions or attestation workflow were added. Implementation needs explicit owner approval. The [Phase 7 assessment](phase-7-quality-assessment.md) retains the original CASE-009 weights and score.
