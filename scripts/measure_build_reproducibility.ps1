@@ -1,4 +1,4 @@
-# Measure the existing Release build without changing compiler or packaging settings.
+# Measure Release builds and optional compiler and packaging variants without publishing.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$SourceCommit,
@@ -12,6 +12,7 @@ Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $compilerArguments = @()
 if ($CompilerMode -ne 'baseline') { $compilerArguments += '/p:Deterministic=true' }
+if ($CompilerMode -eq 'deterministic') { $compilerArguments += '/p:PathMap=' }
 if ($CompilerMode -eq 'mapped') {
     if ($root -match '[;,=]') { throw 'Checkout path contains an MSBuild property separator.' }
     $compilerArguments += "/p:PathMap=$root=/_/recordsift"
