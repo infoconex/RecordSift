@@ -80,3 +80,7 @@ The [post-merge experiment](https://github.com/infoconex/RecordSift/actions/runs
 | [Source metrics](https://github.com/infoconex/RecordSift/actions/runs/50910270120) | Passed for bab8ea39859b5675ced525c5a7bc15995859ee7c. Production source and metrics tooling were unchanged through b3857721; path filters did not rerun metrics on the merge. |
 
 The main build used the same recorded image and toolchain versions as the first experiment. The main comparison report SHA-256 is `91d27a7120c954ec7ccdafc6c084de592b963150ca4b80e4014bd8be67006518`. CI artifacts expire under the configured retention policy. The checked-in reports preserve the comparison results.
+
+## After Release adoption
+
+The original results describe the source commits linked above. With [Issue #348](https://github.com/infoconex/RecordSift/issues/348), normal Release builds use path mapping and fixed timestamps. The experiment explicitly clears the map for its deterministic-only control and packs its ordinary control without deterministic flags. The supported Release comparison runs separately.
