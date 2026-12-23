@@ -60,6 +60,14 @@ try {
     # extracted .nuspec file. Local-feed CI exercises this same code path.
     $installedPackage = Join-Path $installedRoot "RecordSift.$PackageVersion.nupkg"
     if (-not (Test-Path -LiteralPath $installedPackage)) { throw 'Installed package archive missing.' }
+    if (-not $FromNuGetOrg) {
+        $localPackage = Join-Path $feed "RecordSift.$PackageVersion.nupkg"
+        $localHash = (Get-FileHash -LiteralPath $localPackage -Algorithm SHA256).Hash
+        $installedHash = (Get-FileHash -LiteralPath $installedPackage -Algorithm SHA256).Hash
+        if ($localHash -cne $installedHash) {
+            throw 'Installed package bytes differ from the local candidate.'
+        }
+    }
     $archive = [System.IO.Compression.ZipFile]::OpenRead($installedPackage)
     try {
         $manifests = @($archive.Entries | Where-Object { $_.FullName -match '^[^/\\]+\.nuspec$' })
