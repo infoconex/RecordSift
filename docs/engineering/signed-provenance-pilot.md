@@ -25,3 +25,11 @@ The verifier is `scripts/verify_signed_provenance_pilot.py`. Its digest is ancho
 ## Failure and limits
 
 Stop if the build, signing or verification fails. Inspect the run and confirm GitHub and Sigstore availability before retrying on the current main SHA. Do not replace a failing check with an unsigned checksum. No NuGet upload, tag, release, production package signing or release enforcement is performed. Any production integration requires a separate owner decision.
+ 
+## Verified pilot run
+
+The [manual run](https://github.com/infoconex/RecordSift/actions/runs/51220174461) completed on [`79d59bc1c32157c336eb1852365b5a76d31a3326`](https://github.com/infoconex/RecordSift/commit/79d59bc1c32157c336eb1852365b5a76d31a3326). The [Windows build](https://github.com/infoconex/RecordSift/actions/runs/51220174461/job/158208084414) restored and built the Release projects, packed the RC and passed the independent net48 consumer. The [attestation job](https://github.com/infoconex/RecordSift/actions/runs/51220174461/job/158208562166) generated [attestation 85539814](https://github.com/infoconex/RecordSift/attestations/85539814) for the tested package.
+
+The package SHA-256 was `83c6bdaa346124bfc63d07ac6b4c703e8eb0ee1b934ff75f48b68d27dd8aa915`. The [verification job](https://github.com/infoconex/RecordSift/actions/runs/51220174461/job/158208656381) accepted the expected repository, workflow, main ref and source commit. It rejected modified bytes, a different signer workflow and a different source, then repeated the positive check. GitHub CLI 2.106.0 performed verification. The modified-byte lookup returned HTTP 404 as expected. The downloaded package hash was independently recomputed against the [recorded report](evidence/signed-provenance-pilot-79d59bc1.json).
+
+The [package](https://github.com/infoconex/RecordSift/actions/runs/51220174461/artifacts/17615892217) and [verification report](https://github.com/infoconex/RecordSift/actions/runs/51220174461/artifacts/17615761198) are retained for seven days. GitHub and Sigstore may retain provenance and transparency records separately. This result applies to that package and source only. The documentation commit recording the result has a different SHA and was not attested by this run. Production release integration and enforcement remain unapproved.

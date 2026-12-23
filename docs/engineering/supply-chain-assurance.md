@@ -56,4 +56,4 @@ The [main verification](deterministic-build-experiment.md#main-verification) rec
 
 ## Signed provenance pilot
 
-[Issue #352](https://github.com/infoconex/RecordSift/issues/352) adds an optional [nonpublishing pilot](signed-provenance-pilot.md) for signed build provenance. The pilot is manually dispatched on main and does not change the release gates. Record observed results separately from the earlier unsigned evidence.
+[Issue #352](https://github.com/infoconex/RecordSift/issues/352) adds an optional [nonpublishing pilot](signed-provenance-pilot.md) for signed build provenance. The pilot is manually dispatched on main and does not change the release gates. The [verified pilot run](signed-provenance-pilot.md#verified-pilot-run) records the exact source, package digest and verification results. Earlier unsigned evidence remains unchanged.

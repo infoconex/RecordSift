@@ -1,0 +1,16 @@
+{
+  "repository": "infoconex/RecordSift",
+  "signerWorkflow": "infoconex/RecordSift/.github/workflows/signed-provenance-pilot.yml",
+  "sourceRef": "refs/heads/main",
+  "sourceCommit": "79d59bc1c32157c336eb1852365b5a76d31a3326",
+  "package": "RecordSift.0.1.0-rc.1.nupkg",
+  "sha256": "83c6bdaa346124bfc63d07ac6b4c703e8eb0ee1b934ff75f48b68d27dd8aa915",
+  "ghVersion": "gh version 2.106.0 (2026-11-25)",
+  "checks": {
+    "expectedProvenance": true,
+    "modifiedPackageRejected": true,
+    "unexpectedWorkflowRejected": true,
+    "unexpectedSourceRejected": true,
+    "finalPositiveVerification": true
+  }
+}
