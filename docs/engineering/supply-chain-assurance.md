@@ -61,3 +61,5 @@ The [main verification](deterministic-build-experiment.md#main-verification) rec
 ## Required candidate provenance
 
 [Issue #356](https://github.com/infoconex/RecordSift/issues/356) adds the [nonpublishing candidate gate](candidate-provenance.md). It signs the tested package and produces a verified handoff only after checking the expected workflow, source and digest. Future candidate handoffs must use this gate. Publication remains separately authorized and the existing 0.1.0 publication workflow is unchanged. The pilot evidence remains historical.
+
+[Issue #358](https://github.com/infoconex/RecordSift/issues/358) records the [verified gate run](candidate-provenance.md#verified-gate-run), including its exact source, package digest, attestation and rejection tests. The [Phase 9 assessment](phase-9-quality-assessment.md) retains the original CASE-009 weights and score.
