@@ -53,3 +53,7 @@ The [main verification](deterministic-build-experiment.md#main-verification) rec
 ## Signed provenance decision
 
 [Issue #350](https://github.com/infoconex/RecordSift/issues/350) records the [signed artifact provenance assessment](artifact-attestation-assessment.md). Verified attestations could add workflow identity and tamper evidence for the exact package, subject to the trust assumptions and verification policy described there. No signing permissions or attestation workflow were added. Implementation needs explicit owner approval. The [Phase 7 assessment](phase-7-quality-assessment.md) retains the original CASE-009 weights and score.
+
+## Signed provenance pilot
+
+[Issue #352](https://github.com/infoconex/RecordSift/issues/352) adds an optional [nonpublishing pilot](signed-provenance-pilot.md) for signed build provenance. The pilot is manually dispatched on main and does not change the release gates. Record observed results separately from the earlier unsigned evidence.
