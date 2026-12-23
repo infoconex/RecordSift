@@ -1,0 +1,18 @@
+{
+  "repository": "infoconex/RecordSift",
+  "signerWorkflow": "infoconex/RecordSift/.github/workflows/candidate-provenance.yml",
+  "signerCommit": "37974c949bdab97036ea2972ca7ab188dcd60fe2",
+  "sourceRef": "refs/heads/main",
+  "sourceCommit": "37974c949bdab97036ea2972ca7ab188dcd60fe2",
+  "package": "RecordSift.0.1.0-rc.1.nupkg",
+  "sha256": "dee93cd2a2f52aec86c4ec1c58d3cd94b4b6ddd97cf9c11beb1837310b0306b5",
+  "ghVersion": "gh version 2.106.0 (2026-11-25)",
+  "checks": {
+    "expectedProvenance": true,
+    "modifiedPackageRejected": true,
+    "unexpectedWorkflowRejected": true,
+    "unexpectedSourceRejected": true,
+    "unexpectedSignerCommitRejected": true,
+    "finalPositiveVerification": true
+  }
+}
