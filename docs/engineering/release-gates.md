@@ -4,6 +4,8 @@
 
 ## Separate decisions
 
+For future release candidates, the [candidate provenance gate](candidate-provenance.md) is required before handoff. Any future publication integration must reverify the exact handed-off bytes and preserve the separate owner publication GO. The historical 0.1.0 publication workflow is unchanged.
+
 1. **Issue integration:** a reviewed issue branch is squash-merged into `release/0.1` after appropriate checks. The integration branch is not a released build.
 2. **Source promotion:** a frozen, reviewed release candidate is squash-merged to `main` **only after** the human release owner explicitly approves the exact candidate. A green workflow or AI assessment is not an approval.
 3. **Publication:** creation of a public tag, GitHub Release, package upload or external distribution requires **separate explicit owner authorization**, a final artifact identity and repeat validation against the promoted `main` commit. Promotion alone never grants publication permission.

@@ -30,7 +30,7 @@ The self-tests reject a mutable action reference and a modified SBOM. Generated 
 
 [Dependabot configuration](../../.github/dependabot.yml) requests weekly NuGet and GitHub Actions version updates. NuGet version updates are grouped by dependency name across the listed directories. This reduces duplicate proposals when the same package is used by multiple projects. The initial per-directory configuration generated separate NUnit update PRs, including [#308](https://github.com/infoconex/RecordSift/pull/308), [#309](https://github.com/infoconex/RecordSift/pull/309) and [#312](https://github.com/infoconex/RecordSift/pull/312). The revised grouping applies to future version updates when constraints are compatible. Review existing bot PRs for supersession. Actual operation depends on GitHub repository settings and service availability. Security alerts and security updates must be enabled and reviewed by the owner. Legacy packages.config can limit automatic updates of transitive dependencies. Every proposed update requires review of package compatibility, license, advisories, pinned package declarations and the existing independent consumer tests.
 
-The existing Windows NuGet vulnerability audit and [release governance](release-gates.md) remain in force. Audit results are point-in-time evidence. Signed artifact attestations and stronger reproducibility verification remain possible future assurance work. Availability and authorization should be checked before adding signing permissions or external services. The existing owner GO and publication controls remain unchanged.
+The existing Windows NuGet vulnerability audit and [release governance](release-gates.md) remain in force. Audit results are point-in-time evidence. At that stage, signed artifact attestations and stronger reproducibility verification were future assurance work. The later sections record the approved build and provenance work. The existing owner GO and publication controls remain unchanged.
 
 ## Clean-build measurement
 
@@ -57,3 +57,7 @@ The [main verification](deterministic-build-experiment.md#main-verification) rec
 ## Signed provenance pilot
 
 [Issue #352](https://github.com/infoconex/RecordSift/issues/352) adds an optional [nonpublishing pilot](signed-provenance-pilot.md) for signed build provenance. The pilot is manually dispatched on main and does not change the release gates. The [verified pilot run](signed-provenance-pilot.md#verified-pilot-run) records the exact source, package digest and verification results. Earlier unsigned evidence remains unchanged.
+
+## Required candidate provenance
+
+[Issue #356](https://github.com/infoconex/RecordSift/issues/356) adds the [nonpublishing candidate gate](candidate-provenance.md). It signs the tested package and produces a verified handoff only after checking the expected workflow, source and digest. Future candidate handoffs must use this gate. Publication remains separately authorized and the existing 0.1.0 publication workflow is unchanged. The pilot evidence remains historical.

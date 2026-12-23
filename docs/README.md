@@ -124,6 +124,8 @@ Source-level failures are distinguished from rejected records, and reporting con
 - [Signed artifact provenance assessment](engineering/artifact-attestation-assessment.md) — conditional recommendation and owner decisions for [#350](https://github.com/infoconex/RecordSift/issues/350).
 - [Phase 7 quality assessment](engineering/phase-7-quality-assessment.md) — equally weighted CASE-009 reassessment.
 - [Phase 8 quality assessment](engineering/phase-8-quality-assessment.md) — signed provenance pilot evidence and CASE-009 reassessment.
+- [Release candidate provenance gate](engineering/candidate-provenance.md) — required verification for future candidate handoffs and its limits.
+- [Phase 9 quality assessment](engineering/phase-9-quality-assessment.md) — CASE-009 assessment of the candidate control.
 - [Phase 4 build assurance assessment](engineering/phase-4-quality-assessment.md) — CASE-009 reassessment and remaining decisions.
 
 - [Windows performance baselines](testing/performance-benchmarks.md) — repeatable import, allocation and cancellation measurements for [#300](https://github.com/infoconex/RecordSift/issues/300).
