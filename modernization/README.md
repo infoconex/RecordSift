@@ -7,5 +7,6 @@ This directory holds focused modernization use cases that can be reviewed indepe
 ## Stages
 
 - [nuget.config — explicitly control inherited disabled package sources](stages/nuget-config/README.md): a narrowly scoped, reversible configuration change supported by EXP-044
+- [Signed provenance experiment](stages/signed-provenance/README.md): a temporary test of verifiable source-to-build-artifact association; branch remains unmerged pending measured value
 
 Merge each approved stage into the case-study branch only after review. Do not promote these changes into `main` or a release without separate owner authorization.
