@@ -23,3 +23,17 @@ The archive is an internal CI artifact only. The workflow does not create a NuGe
 Push to the experiment branch to run the Windows build, signing and verification jobs. Opening the draft PR runs the Windows build but does not request signing permissions. Review the exact source commit, manifest, archive digest, verification JSON and tamper-rejection output in the run artifacts.
 
 The experiment branch remains unmerged. A later decision can compare the result with the nuget.config stage and decide whether stage-specific attestations improve the repository's modernization record enough to justify the signing permissions and service dependency.
+
+## Observed evidence
+
+The first live run succeeded on source commit `3efd82698968d5aa5e1c60998b8f75ca1f926573`:
+
+- [Push build, attestation and verification run 52193839779](https://github.com/infoconex/RecordSift/actions/runs/52193839779): all three jobs passed.
+- [Draft PR build-only run 52193886166](https://github.com/infoconex/RecordSift/actions/runs/52193886166): Windows build passed without signing permissions.
+- Signed archive SHA-256: `069bb3cc24532beb2289cfdf094c3b82ea97f39fc265aad22823a7bb543f348d`.
+- Observed image: `windows-2022`, image version `20261213.394.1`; MSBuild `17.14.60.43110`; C# compiler `4.14.0-3.26424.7`; NuGet `8.0.1.101`; .NET Framework 4.8 targeting pack present.
+- The archive contains all five production DLLs, all five PDBs and all five XML documentation files. Their individual sizes and SHA-256 values are in the retained `manifest.json`.
+- The verifier accepted the expected workflow/ref/commit and rejected an archive with one appended byte.
+- GitHub retained the evidence artifact until **2027-01-27**. The attestation statement records source repository digest and workflow digest as `3efd82698968d5aa5e1c60998b8f75ca1f926573`.
+
+This is measured evidence that a stage output can be associated with its exact source and workflow and that altered bytes fail verification. It does not establish byte-for-byte repeatability across builds, correctness of source, safety of dependencies or an independent builder.
