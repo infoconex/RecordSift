@@ -1,0 +1,135 @@
+name: Modernization stage build provenance experiment
+
+on:
+  push:
+    branches:
+      - modernization/363-signed-provenance
+  pull_request:
+    branches:
+      - modernization/case-study
+    paths:
+      - '.github/workflows/modernization-provenance.yml'
+      - 'scripts/build_modernization_provenance.ps1'
+      - 'modernization/stages/signed-provenance/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build modernization stage artifact
+    runs-on: windows-2022
+    timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.measure.outputs.sha256 }}
+    steps:
+      - name: Checkout exact candidate source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          clean: true
+      - name: Restore, build and capture stage outputs
+        shell: pwsh
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          RUNNER_IMAGE_OS: ${{ runner.os }}
+          RUNNER_IMAGE_NAME: ${{ runner.name }}
+        run: |
+          ./scripts/build_modernization_provenance.ps1 -SourceCommit $env:SOURCE_COMMIT -OutputDirectory (Join-Path $env:RUNNER_TEMP 'recordsift-modernization')
+      - name: Measure archive
+        id: measure
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'recordsift-modernization/RecordSift-modernization-stage.zip'
+          $sha = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "sha256=$sha" | Add-Content -LiteralPath $env:GITHUB_OUTPUT -Encoding utf8
+          "Stage archive SHA-256: $sha" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+      - name: Upload measured stage artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recordsift-modernization-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/recordsift-modernization/
+          if-no-files-found: error
+          retention-days: 30
+
+  attest:
+    name: Attest exact stage artifact
+    if: github.event_name == 'push' && github.ref == 'refs/heads/modernization/363-signed-provenance'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download exact tested stage artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: recordsift-modernization-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist
+      - name: Confirm expected source and bytes
+        shell: bash
+        env:
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$EXPECTED_SHA256" 'dist/RecordSift-modernization-stage.zip' | sha256sum --check --strict
+          [[ "$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/heads/modernization/363-signed-provenance" | awk '{print $1}')" == "$GITHUB_SHA" ]]
+      - name: Generate signed build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/RecordSift-modernization-stage.zip
+          create-storage-record: false
+
+  verify:
+    name: Verify stage provenance and rejection cases
+    if: github.event_name == 'push' && github.ref == 'refs/heads/modernization/363-signed-provenance'
+    needs: [build, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Download exact stage artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: recordsift-modernization-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist
+      - name: Verify provenance and tamper rejection
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.sha }}
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          file='dist/RecordSift-modernization-stage.zip'
+          workflow="$GITHUB_REPOSITORY/.github/workflows/modernization-provenance.yml"
+          source_ref='refs/heads/modernization/363-signed-provenance'
+          [[ "$(sha256sum "$file" | awk '{print $1}')" == "$EXPECTED_SHA256" ]]
+          gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$workflow" --signer-digest "$RUN_SHA" \
+            --source-ref "$source_ref" --source-digest "$RUN_SHA" \
+            --deny-self-hosted-runners --format json > dist/verification.json
+          cp "$file" dist/tampered.zip
+          printf '\0' >> dist/tampered.zip
+          if gh attestation verify dist/tampered.zip --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$workflow" --signer-digest "$RUN_SHA" \
+            --source-ref "$source_ref" --source-digest "$RUN_SHA" \
+            --deny-self-hosted-runners > dist/tamper-rejection.txt 2>&1; then
+            echo 'Tampered artifact was accepted.' >&2
+            exit 1
+          fi
+          printf 'source_commit=%s\nsha256=%s\n' "$RUN_SHA" "$EXPECTED_SHA256" > dist/SHA256SUMS.txt
+          rm dist/tampered.zip
+      - name: Retain verification result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recordsift-modernization-provenance-verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
